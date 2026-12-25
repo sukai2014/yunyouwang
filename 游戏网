@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>游戏馆 · 我的游戏站</title>
+<style>
+:root{
+  --bg:#0b1016;--panel:#121c26;--panel2:#182634;
+  --line:rgba(255,255,255,.12);--text:#eaf6ff;--muted:#8fa6b8;
+  --cyan:#4fc3f7;--gold:#ffd54f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:
+  radial-gradient(900px 500px at 70% -10%,rgba(79,195,247,.16),transparent 60%),
+  radial-gradient(700px 400px at 10% 30%,rgba(255,213,79,.08),transparent 60%),
+  var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,22,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:1px;color:var(--cyan);font-size:18px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transform:rotate(45deg);display:inline-block}
+.nav small{color:var(--muted);font-size:12px}
+.hero{padding:40px 0 22px}
+.hero h1{margin:0 0 10px;font-size:clamp(28px,6vw,42px);line-height:1.15}
+.hero h1 span{color:var(--cyan);text-shadow:0 0 22px rgba(79,195,247,.45)}
+.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:620px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;margin:26px 0 14px}
+.sec-head h2{margin:0;font-size:21px}
+.sec-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:40px}
+.card{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);border-color:rgba(79,195,247,.55);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:active{transform:scale(.98)}
+.cover{height:120px;display:flex;align-items:center;justify-content:center;font-size:44px;background:radial-gradient(circle at 30% 20%,rgba(79,195,247,.35),transparent 55%),linear-gradient(135deg,#203847,#101a24);border-bottom:1px solid var(--line)}
+.body{padding:14px}
+.body h3{margin:0 0 6px;font-size:17px}
+.desc{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.55;min-height:40px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(79,195,247,.12);color:#9bdcff;border:1px solid rgba(79,195,247,.22)}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.play{color:var(--cyan);font-weight:700}
+
+/* 游戏容器 */
+#player{position:fixed;inset:0;z-index:99;background:#000;display:none;flex-direction:column}
+#player.show{display:flex}
+#playerBar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#0b1016;border-bottom:1px solid var(--line);flex-shrink:0}
+#playerBar .title{font-weight:700;font-size:15px;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playerBar .actions{display:flex;gap:8px;flex-shrink:0}
+.pbtn{border:none;border-radius:10px;padding:8px 12px;font-size:13px;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;touch-action:manipulation}
+.pbtn:active{transform:scale(.96)}
+#frame{flex:1;width:100%;border:0;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo"><i></i> 游戏馆</div>
+    <small>长期更新 · 手机可玩</small>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>欢迎来到<span>游戏馆</span></h1>
+    <p>这里收录我做的可玩小游戏。点开游戏卡即可直接游玩，支持手机横竖屏，进度保存在本机浏览器。</p>
+  </section>
+
+  <div class="sec-head">
+    <div>
+      <h2>全部游戏</h2>
+      <p id="gameCount"></p>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div id="player">
+  <div id="playerBar">
+    <div class="title" id="playerTitle"></div>
+    <div class="actions">
+      <button class="pbtn" id="btnFull">全屏</button>
+      <button class="pbtn" id="btnBack">返回游戏库</button>
+    </div>
+  </div>
+  <iframe id="frame" allowfullscreen allow="fullscreen; accelerometer; gyroscope; autoplay"></iframe>
+</div>
+
+<script>
+/* =========================================================
+   游戏清单：以后加新游戏，只改这里
+   1. 新建目录 games/游戏ID/index.html
+   2. 在下面数组加一项
+   ========================================================= */
+const GAMES = [
+  {
+    id: 'dungeon',
+    name: '深渊守卫',
+    desc: '3D 动作肉鸽：扇形攻击、武器切换、波次关卡、精英怪与升级三选一。',
+    icon: '⚔️',
+    tags: ['3D', '动作', '肉鸽', '手机'],
+    path: 'games/dungeon/index.html'
+  }
+  /* 以后示例：
+  ,{
+    id: 'snake',
+    name: '贪吃蛇',
+    desc: '经典 2D 贪吃蛇。',
+    icon: '🐍',
+    tags: ['2D', '休闲'],
+    path: 'games/snake/index.html'
+  }
+  */
+];
+
+const grid = document.getElementById('grid');
+const player = document.getElementById('player');
+const frame = document.getElementById('frame');
+const playerTitle = document.getElementById('playerTitle');
+const gameCount = document.getElementById('gameCount');
+let currentGame = null;
+
+/* 本机游玩记录（localStorage） */
+function loadStats(){
+  try { return JSON.parse(localStorage.getItem('site_stats') || '{}'); }
+  catch(e){ return {}; }
+}
+function saveStats(s){
+  try { localStorage.setItem('site_stats', JSON.stringify(s)); } catch(e){}
+}
+function bumpPlay(id){
+  const s = loadStats();
+  s[id] = s[id] || { plays: 0, last: 0 };
+  s[id].plays++;
+  s[id].last = Date.now();
+  saveStats(s);
+}
+function formatLast(t){
+  if(!t) return '未玩过';
+  const d = new Date(t);
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function renderGames(){
+  const stats = loadStats();
+  grid.innerHTML = '';
+  gameCount.textContent = `共 ${GAMES.length} 款 · 持续更新`;
+  GAMES.forEach(g => {
+    const s = stats[g.id] || { plays: 0, last: 0 };
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="cover">${g.icon || '🎮'}</div>
+      <div class="body">
+        <h3>${g.name}</h3>
+        <p class="desc">${g.desc || ''}</p>
+        <div class="tags">${(g.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        <div class="meta">
+          <span>已玩 ${s.plays} 次</span>
+          <span class="play">开始 ▸</span>
+        </div>
+      </div>`;
+    card.addEventListener('click', () => openGame(g));
+    grid.appendChild(card);
+  });
+}
+
+function openGame(g){
+  currentGame = g;
+  bumpPlay(g.id);
+  playerTitle.textContent = g.name;
+  frame.src = g.path;
+  player.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  renderGames();
+}
+
+function closeGame(){
+  player.classList.remove('show');
+  frame.src = 'about:blank';
+  document.body.style.overflow = '';
+  currentGame = null;
+}
+
+document.getElementById('btnBack').addEventListener('click', closeGame);
+document.getElementById('btnFull').addEventListener('click', () => {
+  const el = frame;
+  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+});
+
+/* 支持返回键关闭游戏（部分手机浏览器） */
+window.addEventListener('popstate', () => {
+  if (player.classList.contains('show')) closeGame();
+});
+
+renderGames();
+</script>
+</body>
+</html>
