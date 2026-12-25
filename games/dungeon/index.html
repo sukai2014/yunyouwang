@@ -3,55 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>3D动作肉鸽 · 关卡波次版</title>
+<title>深渊守卫 · 3D动作肉鸽</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #game{position:fixed;left:50%;top:50%;overflow:hidden;transform-origin:center center;background:#101820}
 #c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#hud{position:absolute;left:14px;top:12px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none;line-height:1.35;width:300px;z-index:2}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .12s;background:radial-gradient(circle at 50% 50%,transparent 50%,rgba(255,20,40,.55) 100%)}
+#hud{position:absolute;left:14px;top:12px;font-size:13px;text-shadow:0 0 4px #000;pointer-events:none;line-height:1.35;width:310px;z-index:2}
 #hudTop{white-space:nowrap}
 #expBar{width:180px;height:7px;margin:4px 0;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;border:1px solid rgba(255,255,255,.15)}
 #expFill{height:100%;width:0%;background:linear-gradient(90deg,#ffd54f,#ffb300);border-radius:4px;transition:width .15s}
 #hudBottom{font-size:12px;opacity:.95;white-space:nowrap}
 #joy{position:absolute;left:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);touch-action:none;z-index:3}
-#stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(79,195,247,.85);box-shadow:0 0 12px rgba(79,195,247,.8)}
+#stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(79,195,247,.85);box-shadow:0 0 12px rgba(79,195,247,.8);pointer-events:none}
 #atk{position:absolute;right:26px;bottom:28px;width:92px;height:92px;border-radius:50%;border:none;background:rgba(255,82,82,.85);color:#fff;font-size:18px;font-weight:bold;touch-action:none;overflow:hidden;padding:0;z-index:3}
 #atk:active{transform:scale(.94)}
 #cd{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-#atkLabel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;line-height:1.15}
+#atkLabel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;line-height:1.15;pointer-events:none}
 #atkNum{font-size:12px;font-weight:normal;opacity:.95}
 #wpn{position:absolute;right:132px;bottom:36px;width:66px;height:66px;border-radius:50%;border:none;background:rgba(255,193,7,.85);color:#222;font-size:15px;font-weight:bold;touch-action:none;z-index:3}
-#pauseBtn{position:absolute;right:20px;top:14px;padding:9px 14px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;touch-action:none;z-index:3}
-#orient{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 16px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;touch-action:none;white-space:nowrap;z-index:40}
-#orientMenu{position:absolute;left:50%;top:56px;transform:translateX(-50%);display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(20,30,40,.92);z-index:45}
+#wpn:active{transform:scale(.94)}
+#pauseBtn{position:absolute;right:16px;top:14px;padding:9px 13px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;touch-action:none;z-index:3}
+#muteBtn{position:absolute;right:88px;top:14px;padding:9px 11px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;touch-action:none;z-index:3}
+#orient{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:8px 14px;border:none;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;touch-action:none;white-space:nowrap;z-index:40}
+#orientMenu{position:absolute;left:50%;top:54px;transform:translateX(-50%);display:none;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:rgba(20,30,40,.94);z-index:45}
 #orientMenu.show{display:flex}
 #orientMenu button{padding:8px 20px;border:none;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;font-size:14px;touch-action:none;white-space:nowrap}
 #orientMenu button.active{background:#4fc3f7;color:#0b1016;font-weight:bold}
-#waveBanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:32px;font-weight:bold;color:#ffd54f;text-shadow:0 0 16px rgba(0,0,0,.9),0 0 10px #ffb300;opacity:0;transition:opacity .5s;pointer-events:none;z-index:10;white-space:nowrap}
-#upgradeModal{position:absolute;inset:0;background:rgba(5,10,16,.82);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:25;padding:12px}
+#waveBanner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:32px;font-weight:bold;color:#ffd54f;text-shadow:0 0 16px rgba(0,0,0,.9),0 0 10px #ffb300;opacity:0;transition:opacity .4s;pointer-events:none;z-index:10;white-space:nowrap}
+#upgradeModal{position:absolute;inset:0;background:rgba(5,10,16,.84);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:25;padding:12px}
 #upgradeModal h2{margin:0 0 14px;font-size:20px;color:#ffd54f;text-shadow:0 0 8px #000;text-align:center}
 #upgradeList{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.upCard{width:28vw;max-width:130px;min-width:88px;min-height:130px;padding:10px;border-radius:12px;background:linear-gradient(160deg,#1e3a4a,#14222d);border:2px solid rgba(79,195,247,.6);box-shadow:0 0 16px rgba(0,229,255,.3);color:#fff;text-align:center;touch-action:none;transition:transform .1s}
-.upCard:active{transform:scale(.96)}
-.upCard h3{margin:8px 0 6px;font-size:15px;color:#4fc3f7}
-.upCard p{margin:0;font-size:11px;line-height:1.4;opacity:.9}
-
-/* 全屏界面 */
-.overlayScreen{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%, rgba(16,32,45,.72), rgba(5,10,16,.95));backdrop-filter:blur(2px);padding:16px;text-align:center;overflow-y:auto}
+.upCard{width:28vw;max-width:132px;min-width:88px;min-height:140px;padding:10px 8px;border-radius:14px;background:linear-gradient(160deg,#1e3a4a,#14222d);border:2px solid rgba(79,195,247,.6);box-shadow:0 0 16px rgba(0,229,255,.3);color:#fff;text-align:center;touch-action:none;transition:transform .1s}
+.upCard:active{transform:scale(.95)}
+.upIcon{font-size:24px;line-height:1.1}
+.upCard h3{margin:6px 0 5px;font-size:14px;color:#4fc3f7}
+.upCard p{margin:0;font-size:11px;line-height:1.4;opacity:.92}
+.overlayScreen{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(16,32,45,.72),rgba(5,10,16,.95));backdrop-filter:blur(2px);padding:16px;text-align:center;overflow-y:auto}
 .overlayScreen.show{display:flex}
 .overlayScreen h2{margin:0 0 14px;font-size:24px;color:#4fc3f7;text-shadow:0 0 12px rgba(0,229,255,.5),0 2px 0 #000}
 .bigBtn{padding:14px 46px;font-size:20px;font-weight:bold;color:#0b1016;background:linear-gradient(180deg,#6fe0ff,#2aa7d6);border:none;border-radius:30px;box-shadow:0 0 22px rgba(79,195,247,.65),0 4px 0 #146c8f;touch-action:none;cursor:pointer;transition:transform .1s;margin:6px}
 .bigBtn:active{transform:scale(.95) translateY(2px)}
 .secBtn{padding:11px 28px;font-size:16px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:24px;touch-action:none;margin:6px}
 .secBtn:active{transform:scale(.96)}
-
-#startScreen{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%, rgba(16,32,45,.68), rgba(5,10,16,.94));backdrop-filter:blur(2px);padding:16px;text-align:center}
+#startScreen{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(16,32,45,.68),rgba(5,10,16,.94));backdrop-filter:blur(2px);padding:16px;text-align:center}
 #startScreen.hide{display:none}
 #startTitle{font-size:34px;font-weight:900;letter-spacing:3px;color:#4fc3f7;text-shadow:0 0 18px rgba(0,229,255,.6),0 2px 0 #000;margin-bottom:6px}
 #startSub{font-size:14px;color:#ffd54f;margin-bottom:14px;letter-spacing:1px}
 #startTips{font-size:12px;line-height:1.8;color:rgba(255,255,255,.88);margin-bottom:20px;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.12);max-width:360px}
-
 #levelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:82%;max-width:520px;margin-bottom:10px}
 .levelCard{min-height:96px;padding:12px 8px;border-radius:14px;background:linear-gradient(160deg,#1e3a4a,#14222d);border:2px solid rgba(79,195,247,.55);box-shadow:0 0 14px rgba(0,229,255,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;cursor:pointer;transition:transform .1s}
 .levelCard:active{transform:scale(.96)}
@@ -59,13 +59,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 .lvTitle{font-size:16px;font-weight:bold;color:#4fc3f7}
 .lvWaves{font-size:12px;opacity:.85;margin-top:4px}
 .lvLock{font-size:20px;margin-top:4px}
-
 #resStats{font-size:15px;line-height:1.9;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 24px;margin-bottom:14px;min-width:220px}
 </style>
 </head>
 <body>
 <div id="game">
   <canvas id="c"></canvas>
+  <div id="vignette"></div>
 
   <div id="hud">
     <div id="hudTop"></div>
@@ -80,6 +80,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <div id="atkLabel"><span id="atkWord">攻击</span><span id="atkNum"></span></div>
   </button>
   <button id="wpn">剑</button>
+  <button id="muteBtn">🔊</button>
   <button id="pauseBtn">暂停</button>
 
   <button id="orient">方向: 自动</button>
@@ -89,7 +90,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <button data-m="portrait">竖屏</button>
   </div>
 
-  <!-- 开始页 -->
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
     <div id="startSub">3D 动作 · 肉鸽波次闯关</div>
@@ -102,14 +102,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <button id="startBtn" class="bigBtn">开始游戏</button>
   </div>
 
-  <!-- 选关界面 -->
   <div id="levelScreen" class="overlayScreen">
     <h2>选择关卡</h2>
     <div id="levelGrid"></div>
     <button id="btnSelectBack" class="secBtn">返回主页</button>
   </div>
 
-  <!-- 暂停菜单 -->
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
     <h2>游戏暂停</h2>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -117,7 +115,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <button id="btnExitPause" class="secBtn">退出选关</button>
   </div>
 
-  <!-- 结算界面 -->
   <div id="resultScreen" class="overlayScreen" style="z-index:23">
     <h2 id="resTitle">关卡通关！</h2>
     <div id="resStats"></div>
@@ -125,7 +122,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <button id="btnExitRes" class="secBtn">退出选关</button>
   </div>
 
-  <!-- 升级弹窗 -->
   <div id="upgradeModal">
     <h2>升级！选择一项强化</h2>
     <div id="upgradeList"></div>
@@ -134,7 +130,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
-/* ---------- 基础配置 ---------- */
+/* ---------- 关卡配置 ---------- */
 const MAX_LEVEL = 5;
 const LEVELS = [
   { id: 1, waves: 3 },
@@ -143,25 +139,75 @@ const LEVELS = [
   { id: 4, waves: 6 },
   { id: 5, waves: 8 }
 ];
-
 let unlockedLevel = 1;
 try {
   const v = parseInt(localStorage.getItem('dungeon_unlocked') || '1', 10);
   if (v >= 1 && v <= MAX_LEVEL) unlockedLevel = v;
 } catch (e) {}
-
 function saveProgress() {
   try { localStorage.setItem('dungeon_unlocked', String(unlockedLevel)); } catch (e) {}
 }
 
-/* ---------- Three.js 场景 ---------- */
+/* ---------- 音效系统 ---------- */
+let actx = null, muted = false, noiseBuf = null;
+try { muted = localStorage.getItem('dungeon_muted') === '1'; } catch (e) {}
+function initAudio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+}
+function getNoiseBuf() {
+  if (!actx) return null;
+  if (!noiseBuf) {
+    const len = Math.floor(actx.sampleRate * 0.15);
+    noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return noiseBuf;
+}
+function tone(freq, dur, type = 'square', vol = 0.09, slideTo = null) {
+  if (muted || !actx) return;
+  const t = actx.currentTime;
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur = 0.08, vol = 0.1, freq = 900) {
+  if (muted || !actx) return;
+  const buf = getNoiseBuf();
+  if (!buf) return;
+  const t = actx.currentTime;
+  const src = actx.createBufferSource();
+  src.buffer = buf;
+  const f = actx.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = freq;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + Math.min(dur, 0.14));
+  src.connect(f); f.connect(g); g.connect(actx.destination);
+  src.start(t);
+}
+function updateMuteBtn() {
+  const b = document.getElementById('muteBtn');
+  if (b) b.textContent = muted ? '🔇' : '🔊';
+}
+
+/* ---------- Three.js 基础 ---------- */
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d141c);
 scene.fog = new THREE.Fog(0x0d141c, 24, 60);
 
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -171,12 +217,15 @@ const dir = new THREE.DirectionalLight(0xfff2dd, 1.2);
 dir.position.set(10, 18, 8);
 dir.castShadow = true;
 dir.shadow.mapSize.set(1024, 1024);
-dir.shadow.camera.left = -18;
-dir.shadow.camera.right = 18;
-dir.shadow.camera.top = 18;
-dir.shadow.camera.bottom = -18;
+dir.shadow.bias = -0.0005;
+dir.shadow.camera.left = -16;
+dir.shadow.camera.right = 16;
+dir.shadow.camera.top = 16;
+dir.shadow.camera.bottom = -16;
 scene.add(dir);
+scene.add(dir.target);
 
+/* 地面 */
 function makeGroundTex() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -197,7 +246,6 @@ function makeGroundTex() {
   t.repeat.set(12, 12);
   return t;
 }
-
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(60, 60),
   new THREE.MeshStandardMaterial({ map: makeGroundTex(), roughness: 0.9 })
@@ -214,19 +262,23 @@ borderRing.rotation.x = -Math.PI / 2;
 borderRing.position.y = 0.03;
 scene.add(borderRing);
 
-/* ---------- 材质与工具 ---------- */
+/* 材质/几何体缓存 */
 function mat(color, metal = 0.35, rough = 0.55, emissive = 0, emInt = 1) {
   return new THREE.MeshStandardMaterial({
     color, metalness: metal, roughness: rough,
-    emissive: emissive, emissiveIntensity: emInt
+    emissive, emissiveIntensity: emInt
   });
 }
-function addMesh(parent, geo, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+const _geoCache = {};
+function G(key, make) {
+  return _geoCache[key] || (_geoCache[key] = make());
+}
+function addMesh(parent, geo, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, cast = true, receive = false) {
   const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z);
   m.rotation.set(rx, ry, rz);
-  m.castShadow = true;
-  m.receiveShadow = true;
+  m.castShadow = cast;
+  m.receiveShadow = receive;
   parent.add(m);
   return m;
 }
@@ -237,7 +289,6 @@ const player = new THREE.Group();
 player.position.set(0, 0, 0);
 player.rotation.y = Math.PI;
 scene.add(player);
-
 const playerVisual = new THREE.Group();
 player.add(playerVisual);
 
@@ -248,41 +299,42 @@ const gold = mat(0xd9a441, 0.85, 0.25);
 const leather = mat(0x4a3223, 0.1, 0.85);
 const glowCyan = mat(0x00e5ff, 0.1, 0.2, 0x00e5ff, 2.2);
 const cloth = mat(0x14455c, 0.05, 0.9);
+const bladeMat = mat(0xdce6ee, 0.9, 0.18);
+const steelMat = mat(0x5c6b73, 0.85, 0.35);
+const redMat = mat(0xc62828, 0.2, 0.7);
 
 const torso = new THREE.Group();
 torso.position.y = 0.85;
 playerVisual.add(torso);
+addMesh(torso, G('p_waist', () => new THREE.CylinderGeometry(0.3, 0.28, 0.16, 8)), armorDark, 0, 0.02, 0, 0, 0, 0, false);
+addMesh(torso, G('p_belt', () => new THREE.CylinderGeometry(0.34, 0.31, 0.08, 8)), leather, 0, 0.12, 0, 0, 0, 0, false);
+addMesh(torso, G('p_buckle', () => new THREE.BoxGeometry(0.16, 0.1, 0.08)), gold, 0, 0.12, 0.28, 0, 0, 0, false);
+addMesh(torso, G('p_chest', () => new THREE.CylinderGeometry(0.4, 0.31, 0.48, 8)), armorBlue, 0, 0.42, 0, 0, 0, 0, true);
+addMesh(torso, G('p_plate', () => new THREE.BoxGeometry(0.34, 0.24, 0.1)), armorLight, 0, 0.48, 0.3, 0, 0, 0, false);
+addMesh(torso, G('p_gem', () => new THREE.OctahedronGeometry(0.08)), glowCyan, 0, 0.48, 0.37, 0, 0, 0, false);
 
-addMesh(torso, new THREE.CylinderGeometry(0.3, 0.28, 0.16, 8), armorDark, 0, 0.02, 0);
-addMesh(torso, new THREE.CylinderGeometry(0.34, 0.31, 0.08, 8), leather, 0, 0.12, 0);
-addMesh(torso, new THREE.BoxGeometry(0.16, 0.1, 0.08), gold, 0, 0.12, 0.28);
-addMesh(torso, new THREE.CylinderGeometry(0.4, 0.31, 0.48, 8), armorBlue, 0, 0.42, 0);
-addMesh(torso, new THREE.BoxGeometry(0.34, 0.24, 0.1), armorLight, 0, 0.48, 0.3);
-addMesh(torso, new THREE.OctahedronGeometry(0.08), glowCyan, 0, 0.48, 0.37);
-
-const cape = addMesh(torso, new THREE.BoxGeometry(0.62, 0.72, 0.06), cloth, 0, 0.32, -0.3, 0.18, 0, 0);
-addMesh(torso, new THREE.BoxGeometry(0.68, 0.1, 0.1), gold, 0, 0.66, -0.25, 0.18, 0, 0);
+const cape = addMesh(torso, G('p_cape', () => new THREE.BoxGeometry(0.62, 0.72, 0.06)), cloth, 0, 0.32, -0.3, 0.18, 0, 0, false);
+addMesh(torso, G('p_capestrip', () => new THREE.BoxGeometry(0.68, 0.1, 0.1)), gold, 0, 0.66, -0.25, 0.18, 0, 0, false);
 
 const head = new THREE.Group();
 head.position.set(0, 1.56, 0);
 playerVisual.add(head);
-
-addMesh(head, new THREE.CylinderGeometry(0.1, 0.12, 0.12, 8), armorDark, 0, -0.12, 0);
-const helmet = addMesh(head, new THREE.SphereGeometry(0.23, 16, 12), armorBlue, 0, 0.02, 0);
+addMesh(head, G('p_neck', () => new THREE.CylinderGeometry(0.1, 0.12, 0.12, 8)), armorDark, 0, -0.12, 0, 0, 0, 0, false);
+const helmet = addMesh(head, G('p_helmet', () => new THREE.SphereGeometry(0.23, 16, 12)), armorBlue, 0, 0.02, 0, 0, 0, 0, true);
 helmet.scale.set(1, 1.08, 1);
-addMesh(head, new THREE.BoxGeometry(0.34, 0.13, 0.18), armorDark, 0, 0.01, 0.11);
-addMesh(head, new THREE.BoxGeometry(0.09, 0.045, 0.04), glowCyan, -0.085, 0.025, 0.21);
-addMesh(head, new THREE.BoxGeometry(0.09, 0.045, 0.04), glowCyan, 0.085, 0.025, 0.21);
-addMesh(head, new THREE.BoxGeometry(0.06, 0.16, 0.3), gold, 0, 0.27, 0);
+addMesh(head, G('p_visor', () => new THREE.BoxGeometry(0.34, 0.13, 0.18)), armorDark, 0, 0.01, 0.11, 0, 0, 0, false);
+addMesh(head, G('p_eye', () => new THREE.BoxGeometry(0.09, 0.045, 0.04)), glowCyan, -0.085, 0.025, 0.21, 0, 0, 0, false);
+addMesh(head, G('p_eye', () => new THREE.BoxGeometry(0.09, 0.045, 0.04)), glowCyan, 0.085, 0.025, 0.21, 0, 0, 0, false);
+addMesh(head, G('p_crest', () => new THREE.BoxGeometry(0.06, 0.16, 0.3)), gold, 0, 0.27, 0, 0, 0, 0, false);
 
 function buildLeg(side) {
   const g = new THREE.Group();
   g.position.set(side * 0.2, 0.86, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.11, 0.095, 0.34, 8), armorDark, 0, -0.18, 0);
-  addMesh(g, new THREE.SphereGeometry(0.105, 10, 8), gold, 0, -0.36, 0.02);
-  addMesh(g, new THREE.CylinderGeometry(0.095, 0.085, 0.32, 8), armorBlue, 0, -0.53, 0);
-  addMesh(g, new THREE.BoxGeometry(0.2, 0.16, 0.32), armorDark, 0, -0.76, 0.05);
-  addMesh(g, new THREE.BoxGeometry(0.2, 0.06, 0.34), gold, 0, -0.84, 0.05);
+  addMesh(g, G('p_thigh', () => new THREE.CylinderGeometry(0.11, 0.095, 0.34, 8)), armorDark, 0, -0.18, 0, 0, 0, 0, true);
+  addMesh(g, G('p_knee', () => new THREE.SphereGeometry(0.105, 10, 8)), gold, 0, -0.36, 0.02, 0, 0, 0, false);
+  addMesh(g, G('p_shin', () => new THREE.CylinderGeometry(0.095, 0.085, 0.32, 8)), armorBlue, 0, -0.53, 0, 0, 0, 0, true);
+  addMesh(g, G('p_boot', () => new THREE.BoxGeometry(0.2, 0.16, 0.32)), armorDark, 0, -0.76, 0.05, 0, 0, 0, false);
+  addMesh(g, G('p_boottrim', () => new THREE.BoxGeometry(0.2, 0.06, 0.34)), gold, 0, -0.84, 0.05, 0, 0, 0, false);
   playerVisual.add(g);
   return g;
 }
@@ -292,224 +344,326 @@ const legR = buildLeg(1);
 const armL = new THREE.Group();
 armL.position.set(-0.45, 1.26, 0);
 playerVisual.add(armL);
-addMesh(armL, new THREE.SphereGeometry(0.17, 10, 8), armorLight, 0, 0.02, 0).scale.set(1.1, 0.75, 1.1);
-addMesh(armL, new THREE.CylinderGeometry(0.075, 0.07, 0.28, 8), armorDark, 0, -0.18, 0);
-addMesh(armL, new THREE.SphereGeometry(0.08, 8, 8), gold, 0, -0.34, 0);
-addMesh(armL, new THREE.CylinderGeometry(0.07, 0.065, 0.26, 8), armorBlue, 0, -0.5, 0);
-addMesh(armL, new THREE.SphereGeometry(0.075, 8, 8), armorDark, 0, -0.66, 0);
+addMesh(armL, G('p_shoulder', () => new THREE.SphereGeometry(0.17, 10, 8)), armorLight, 0, 0.02, 0, 0, 0, 0, true).scale.set(1.1, 0.75, 1.1);
+addMesh(armL, G('p_uarm', () => new THREE.CylinderGeometry(0.075, 0.07, 0.28, 8)), armorDark, 0, -0.18, 0, 0, 0, 0, false);
+addMesh(armL, G('p_elbow', () => new THREE.SphereGeometry(0.08, 8, 8)), gold, 0, -0.34, 0, 0, 0, 0, false);
+addMesh(armL, G('p_farm', () => new THREE.CylinderGeometry(0.07, 0.065, 0.26, 8)), armorBlue, 0, -0.5, 0, 0, 0, 0, false);
+addMesh(armL, G('p_hand', () => new THREE.SphereGeometry(0.075, 8, 8)), armorDark, 0, -0.66, 0, 0, 0, 0, false);
 
 const shield = new THREE.Group();
 shield.position.set(-0.1, -0.48, 0.16);
 shield.rotation.set(0.1, 0.35, 0.2);
 armL.add(shield);
-addMesh(shield, new THREE.CylinderGeometry(0.3, 0.3, 0.05, 6), armorBlue, 0, 0, 0, Math.PI / 2, 0, 0);
-addMesh(shield, new THREE.CylinderGeometry(0.33, 0.33, 0.03, 6), gold, 0, 0, 0.01, Math.PI / 2, 0, 0);
-addMesh(shield, new THREE.SphereGeometry(0.09, 10, 8), armorLight, 0, 0, 0.08);
-addMesh(shield, new THREE.OctahedronGeometry(0.05), glowCyan, 0, 0, 0.14);
+addMesh(shield, G('p_shieldbase', () => new THREE.CylinderGeometry(0.3, 0.3, 0.05, 6)), armorBlue, 0, 0, 0, Math.PI / 2, 0, 0, true);
+addMesh(shield, G('p_shieldrim', () => new THREE.CylinderGeometry(0.33, 0.33, 0.03, 6)), gold, 0, 0, 0.01, Math.PI / 2, 0, 0, false);
+addMesh(shield, G('p_shieldboss', () => new THREE.SphereGeometry(0.09, 10, 8)), armorLight, 0, 0, 0.08, 0, 0, 0, false);
+addMesh(shield, G('p_shieldgem', () => new THREE.OctahedronGeometry(0.05)), glowCyan, 0, 0, 0.14, 0, 0, 0, false);
 
 const armR = new THREE.Group();
 armR.position.set(0.45, 1.26, 0);
 armR.rotation.x = -0.25;
 playerVisual.add(armR);
-addMesh(armR, new THREE.SphereGeometry(0.17, 10, 8), armorLight, 0, 0.02, 0).scale.set(1.1, 0.75, 1.1);
-addMesh(armR, new THREE.CylinderGeometry(0.075, 0.07, 0.28, 8), armorDark, 0, -0.18, 0);
-addMesh(armR, new THREE.SphereGeometry(0.08, 8, 8), gold, 0, -0.34, 0);
-addMesh(armR, new THREE.CylinderGeometry(0.07, 0.065, 0.26, 8), armorBlue, 0, -0.5, 0);
-addMesh(armR, new THREE.SphereGeometry(0.08, 8, 8), armorDark, 0, -0.66, 0);
+addMesh(armR, G('p_shoulder', () => new THREE.SphereGeometry(0.17, 10, 8)), armorLight, 0, 0.02, 0, 0, 0, 0, true).scale.set(1.1, 0.75, 1.1);
+addMesh(armR, G('p_uarm', () => new THREE.CylinderGeometry(0.075, 0.07, 0.28, 8)), armorDark, 0, -0.18, 0, 0, 0, 0, false);
+addMesh(armR, G('p_elbow', () => new THREE.SphereGeometry(0.08, 8, 8)), gold, 0, -0.34, 0, 0, 0, 0, false);
+addMesh(armR, G('p_farm', () => new THREE.CylinderGeometry(0.07, 0.065, 0.26, 8)), armorBlue, 0, -0.5, 0, 0, 0, 0, false);
+addMesh(armR, G('p_hand', () => new THREE.SphereGeometry(0.08, 8, 8)), armorDark, 0, -0.66, 0, 0, 0, 0, false);
 
 const weaponPivot = new THREE.Group();
 weaponPivot.position.set(0, -0.68, 0.06);
 armR.add(weaponPivot);
 
-/* ---------- 武器 ---------- */
+/* ---------- 武器（预构建三把） ---------- */
 const WEAPONS = [
-  { name: '剑', dmg: 1, range: 3.0, cd: 0.35, arc: 65 * Math.PI / 180 },
-  { name: '锤', dmg: 3, range: 2.4, cd: 0.9,  arc: 80 * Math.PI / 180 },
-  { name: '矛', dmg: 1, range: 4.2, cd: 0.5,  arc: 30 * Math.PI / 180 }
+  { name: '剑', dmg: 1, range: 3.0, cd: 0.34, arc: 65 * Math.PI / 180, knock: 3 },
+  { name: '锤', dmg: 3, range: 2.5, cd: 0.86, arc: 80 * Math.PI / 180, knock: 9 },
+  { name: '矛', dmg: 1, range: 4.5, cd: 0.46, arc: 28 * Math.PI / 180, knock: 5 }
 ];
 let weaponIdx = 0, currentWeapon = WEAPONS[0];
+const weaponGroups = [];
 
-function buildSword() {
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.035, 0.04, 0.42, 8), leather, 0, 0.05, 0);
-  for (let i = 0; i < 4; i++) addMesh(weaponPivot, new THREE.CylinderGeometry(0.043, 0.043, 0.025, 8), gold, 0, -0.08 + i * 0.08, 0);
-  addMesh(weaponPivot, new THREE.OctahedronGeometry(0.07), gold, 0, -0.18, 0);
-  addMesh(weaponPivot, new THREE.BoxGeometry(0.42, 0.065, 0.11), gold, 0, 0.3, 0);
-  addMesh(weaponPivot, new THREE.ConeGeometry(0.06, 0.12, 4), gold, -0.24, 0.3, 0, 0, 0, Math.PI / 2);
-  addMesh(weaponPivot, new THREE.ConeGeometry(0.06, 0.12, 4), gold, 0.24, 0.3, 0, 0, 0, -Math.PI / 2);
-  addMesh(weaponPivot, new THREE.OctahedronGeometry(0.06), glowCyan, 0, 0.3, 0.07);
+function buildSwordGroup(parent) {
+  addMesh(parent, G('w_hilt', () => new THREE.CylinderGeometry(0.035, 0.04, 0.42, 8)), leather, 0, 0.05, 0, 0, 0, 0, false);
+  for (let i = 0; i < 4; i++) {
+    addMesh(parent, G('w_wrap', () => new THREE.CylinderGeometry(0.043, 0.043, 0.025, 8)), gold, 0, -0.08 + i * 0.08, 0, 0, 0, 0, false);
+  }
+  addMesh(parent, G('w_pommel', () => new THREE.OctahedronGeometry(0.07)), gold, 0, -0.18, 0, 0, 0, 0, false);
+  addMesh(parent, G('w_guard', () => new THREE.BoxGeometry(0.42, 0.065, 0.11)), gold, 0, 0.3, 0, 0, 0, 0, false);
+  addMesh(parent, G('w_guardtip', () => new THREE.ConeGeometry(0.06, 0.12, 4)), gold, -0.24, 0.3, 0, 0, 0, Math.PI / 2, false);
+  addMesh(parent, G('w_guardtip', () => new THREE.ConeGeometry(0.06, 0.12, 4)), gold, 0.24, 0.3, 0, 0, 0, -Math.PI / 2, false);
+  addMesh(parent, G('w_gem', () => new THREE.OctahedronGeometry(0.06)), glowCyan, 0, 0.3, 0.07, 0, 0, 0, false);
 
-  const s = new THREE.Shape();
-  s.moveTo(-0.08, 0); s.lineTo(0.08, 0); s.lineTo(0.075, 1.05);
-  s.lineTo(0, 1.36); s.lineTo(-0.075, 1.05); s.closePath();
-  const bladeGeo = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
-  bladeGeo.translate(0, 0, -0.0175);
-  const blade = new THREE.Mesh(bladeGeo, mat(0xdce6ee, 0.9, 0.18));
-  blade.position.y = 0.34; blade.castShadow = true; weaponPivot.add(blade);
-  addMesh(weaponPivot, new THREE.BoxGeometry(0.022, 0.92, 0.065), glowCyan, 0, 0.86, 0);
+  const bladeGeo = G('w_blade', () => {
+    const s = new THREE.Shape();
+    s.moveTo(-0.08, 0); s.lineTo(0.08, 0); s.lineTo(0.075, 1.05);
+    s.lineTo(0, 1.36); s.lineTo(-0.075, 1.05); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
+    g.translate(0, 0, -0.0175);
+    return g;
+  });
+  const blade = addMesh(parent, bladeGeo, bladeMat, 0, 0.34, 0, 0, 0, 0, true);
+  addMesh(parent, G('w_core', () => new THREE.BoxGeometry(0.022, 0.92, 0.065)), glowCyan, 0, 0.86, 0, 0, 0, 0, false);
 }
 
-function buildHammer() {
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.04, 0.045, 0.95, 8), leather, 0, 0.25, 0);
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.055, 0.055, 0.06, 8), gold, 0, 0.68, 0);
-  addMesh(weaponPivot, new THREE.SphereGeometry(0.065, 8, 8), gold, 0, -0.24, 0);
+function buildHammerGroup(parent) {
+  addMesh(parent, G('h_shaft', () => new THREE.CylinderGeometry(0.04, 0.045, 0.95, 8)), leather, 0, 0.25, 0, 0, 0, 0, false);
+  addMesh(parent, G('h_collar', () => new THREE.CylinderGeometry(0.055, 0.055, 0.06, 8)), gold, 0, 0.68, 0, 0, 0, 0, false);
+  addMesh(parent, G('h_pommel', () => new THREE.SphereGeometry(0.065, 8, 8)), gold, 0, -0.24, 0, 0, 0, 0, false);
   const headY = 0.82;
-  addMesh(weaponPivot, new THREE.BoxGeometry(0.42, 0.34, 0.42), mat(0x5c6b73, 0.85, 0.35), 0, headY, 0);
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.19, 0.19, 0.08, 12), gold, -0.25, headY, 0, 0, 0, Math.PI / 2);
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.19, 0.19, 0.08, 12), gold, 0.25, headY, 0, 0, 0, Math.PI / 2);
-  addMesh(weaponPivot, new THREE.OctahedronGeometry(0.08), glowCyan, 0, headY, 0.23);
-  for (const z of [-1, 1]) addMesh(weaponPivot, new THREE.ConeGeometry(0.08, 0.18, 4), mat(0xb0bec5, 0.9, 0.2), 0, headY, z * 0.28, z * Math.PI / 2, 0, 0);
+  addMesh(parent, G('h_head', () => new THREE.BoxGeometry(0.42, 0.34, 0.42)), steelMat, 0, headY, 0, 0, 0, 0, true);
+  addMesh(parent, G('h_cap', () => new THREE.CylinderGeometry(0.19, 0.19, 0.08, 12)), gold, -0.25, headY, 0, 0, 0, Math.PI / 2, false);
+  addMesh(parent, G('h_cap', () => new THREE.CylinderGeometry(0.19, 0.19, 0.08, 12)), gold, 0.25, headY, 0, 0, 0, Math.PI / 2, false);
+  addMesh(parent, G('h_gem', () => new THREE.OctahedronGeometry(0.08)), glowCyan, 0, headY, 0.23, 0, 0, 0, false);
+  for (const z of [-1, 1]) {
+    addMesh(parent, G('h_spike', () => new THREE.ConeGeometry(0.08, 0.18, 4)), armorLight, 0, headY, z * 0.28, z * Math.PI / 2, 0, 0, false);
+  }
 }
 
-function buildSpear() {
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.03, 0.035, 1.55, 8), leather, 0, 0.42, 0);
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.045, 0.045, 0.07, 8), gold, 0, 1.02, 0);
-  addMesh(weaponPivot, new THREE.CylinderGeometry(0.05, 0.05, 0.05, 8), gold, 0, 1.16, 0);
-  addMesh(weaponPivot, new THREE.ConeGeometry(0.065, 0.14, 8), mat(0xc62828, 0.2, 0.7), 0, 1.13, 0, Math.PI, 0, 0);
-  const s = new THREE.Shape();
-  s.moveTo(0, 0); s.lineTo(0.1, 0.22); s.lineTo(0, 0.62); s.lineTo(-0.1, 0.22); s.closePath();
-  const tipGeo = new THREE.ExtrudeGeometry(s, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
-  tipGeo.translate(0, 0, -0.0125);
-  const tip = new THREE.Mesh(tipGeo, mat(0xe6eef5, 0.92, 0.15));
-  tip.position.y = 1.2; tip.castShadow = true; weaponPivot.add(tip);
-  addMesh(weaponPivot, new THREE.BoxGeometry(0.018, 0.5, 0.055), glowCyan, 0, 1.44, 0);
+function buildSpearGroup(parent) {
+  addMesh(parent, G('s_shaft', () => new THREE.CylinderGeometry(0.03, 0.035, 1.55, 8)), leather, 0, 0.42, 0, 0, 0, 0, false);
+  addMesh(parent, G('s_ring1', () => new THREE.CylinderGeometry(0.045, 0.045, 0.07, 8)), gold, 0, 1.02, 0, 0, 0, 0, false);
+  addMesh(parent, G('s_ring2', () => new THREE.CylinderGeometry(0.05, 0.05, 0.05, 8)), gold, 0, 1.16, 0, 0, 0, 0, false);
+  addMesh(parent, G('s_tassel', () => new THREE.ConeGeometry(0.065, 0.14, 8)), redMat, 0, 1.13, 0, Math.PI, 0, 0, false);
+  const tipGeo = G('s_tip', () => {
+    const s = new THREE.Shape();
+    s.moveTo(0, 0); s.lineTo(0.1, 0.22); s.lineTo(0, 0.62); s.lineTo(-0.1, 0.22); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
+    g.translate(0, 0, -0.0125);
+    return g;
+  });
+  addMesh(parent, tipGeo, bladeMat, 0, 1.2, 0, 0, 0, 0, true);
+  addMesh(parent, G('s_core', () => new THREE.BoxGeometry(0.018, 0.5, 0.055)), glowCyan, 0, 1.44, 0, 0, 0, 0, false);
 }
 
-function buildWeapon(w) {
-  while (weaponPivot.children.length) weaponPivot.remove(weaponPivot.children[0]);
-  if (w.name === '剑') buildSword();
-  else if (w.name === '锤') buildHammer();
-  else buildSpear();
-  document.getElementById('wpn').textContent = w.name;
-}
-buildWeapon(currentWeapon);
+[buildSwordGroup, buildHammerGroup, buildSpearGroup].forEach((fn, i) => {
+  const g = new THREE.Group();
+  fn(g);
+  g.visible = (i === 0);
+  weaponPivot.add(g);
+  weaponGroups.push(g);
+});
+document.getElementById('wpn').textContent = currentWeapon.name;
 
-/* ---------- 敌人模型 ---------- */
+/* ---------- 敌人模板材质 ---------- */
+const EM = {
+  meleeBody: mat(0x8f1d2c, 0.45, 0.55),
+  meleeDark: mat(0x2b1218, 0.5, 0.6),
+  meleeBone: mat(0xd7c7b0, 0.2, 0.6),
+  meleeEye: mat(0xffb300, 0.1, 0.2, 0xff7700, 2.5),
+
+  rangedRobe: mat(0x4a2b6b, 0.2, 0.8),
+  rangedDark: mat(0x20142e, 0.3, 0.7),
+  rangedGlow: mat(0xb388ff, 0.1, 0.2, 0xb388ff, 2.4),
+  rangedWood: mat(0x3e2723, 0.1, 0.9),
+
+  fastBody: mat(0x5c7a1e, 0.3, 0.6),
+  fastDark: mat(0x26330e, 0.4, 0.65),
+  fastBlade: mat(0xd7e3ea, 0.9, 0.2),
+  fastEye: mat(0xffee58, 0.1, 0.2, 0xffee58, 2.6),
+
+  eliteDark: mat(0x241b18, 0.55, 0.5),
+  eliteGold: mat(0x9a6b1f, 0.85, 0.3),
+  eliteSkin: mat(0x3d2a22, 0.3, 0.7),
+  eliteBone: mat(0xd9c7a3, 0.2, 0.65),
+  eliteCore: mat(0xff3d00, 0.1, 0.2, 0xff3d00, 2.8),
+  eliteEye: mat(0xff1744, 0.1, 0.2, 0xff1744, 3.0)
+};
+
 function buildMeleeEnemy() {
   const g = new THREE.Group();
   const flash = [];
-  const bodyMat = mat(0x8f1d2c, 0.45, 0.55);
-  const darkMat = mat(0x2b1218, 0.5, 0.6);
-  const boneMat = mat(0xd7c7b0, 0.2, 0.6);
-  const eyeMat = mat(0xffb300, 0.1, 0.2, 0xff7700, 2.5);
+  const bodyMat = EM.meleeBody.clone();
+  const darkMat = EM.meleeDark.clone();
+  const boneMat = EM.meleeBone.clone();
+  const eyeMat = EM.meleeEye;
+  const own = [bodyMat, darkMat, boneMat];
   flash.push(flashEntry(bodyMat), flashEntry(darkMat), flashEntry(boneMat));
 
-  addMesh(g, new THREE.CylinderGeometry(0.28, 0.38, 0.62, 6), bodyMat, 0, 0.88, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.4, 0.34, 0.12, 6), darkMat, 0, 1.18, 0);
-  addMesh(g, new THREE.SphereGeometry(0.22, 10, 8), darkMat, 0, 1.42, 0);
-  addMesh(g, new THREE.BoxGeometry(0.08, 0.05, 0.04), eyeMat, -0.08, 1.44, 0.19);
-  addMesh(g, new THREE.BoxGeometry(0.08, 0.05, 0.04), eyeMat, 0.08, 1.44, 0.19);
-  addMesh(g, new THREE.ConeGeometry(0.06, 0.28, 5), boneMat, -0.15, 1.62, 0, -0.25, 0, 0.3);
-  addMesh(g, new THREE.ConeGeometry(0.06, 0.28, 5), boneMat, 0.15, 1.62, 0, -0.25, 0, -0.3);
-
+  addMesh(g, G('e1_body', () => new THREE.CylinderGeometry(0.28, 0.38, 0.62, 6)), bodyMat, 0, 0.88, 0, 0, 0, 0, true);
+  addMesh(g, G('e1_shoulder', () => new THREE.CylinderGeometry(0.4, 0.34, 0.12, 6)), darkMat, 0, 1.18, 0, 0, 0, 0, true);
+  addMesh(g, G('e1_head', () => new THREE.SphereGeometry(0.22, 10, 8)), darkMat, 0, 1.42, 0, 0, 0, 0, true);
+  addMesh(g, G('e1_eye', () => new THREE.BoxGeometry(0.08, 0.05, 0.04)), eyeMat, -0.08, 1.44, 0.19, 0, 0, 0, false);
+  addMesh(g, G('e1_eye', () => new THREE.BoxGeometry(0.08, 0.05, 0.04)), eyeMat, 0.08, 1.44, 0.19, 0, 0, 0, false);
+  addMesh(g, G('e1_horn', () => new THREE.ConeGeometry(0.06, 0.28, 5)), boneMat, -0.15, 1.62, 0, -0.25, 0, 0.3, false);
+  addMesh(g, G('e1_horn', () => new THREE.ConeGeometry(0.06, 0.28, 5)), boneMat, 0.15, 1.62, 0, -0.25, 0, -0.3, false);
   for (const side of [-1, 1]) {
-    addMesh(g, new THREE.SphereGeometry(0.14, 8, 6), darkMat, side * 0.42, 1.12, 0);
-    addMesh(g, new THREE.CylinderGeometry(0.08, 0.07, 0.45, 6), bodyMat, side * 0.46, 0.82, 0.06, 0.35, 0, side * -0.15);
-    addMesh(g, new THREE.ConeGeometry(0.07, 0.18, 5), boneMat, side * 0.46, 0.56, 0.16, 0.9, 0, 0);
-    addMesh(g, new THREE.CylinderGeometry(0.1, 0.08, 0.42, 6), darkMat, side * 0.18, 0.35, 0);
-    addMesh(g, new THREE.BoxGeometry(0.18, 0.12, 0.28), darkMat, side * 0.18, 0.1, 0.04);
+    addMesh(g, G('e1_shpad', () => new THREE.SphereGeometry(0.14, 8, 6)), darkMat, side * 0.42, 1.12, 0, 0, 0, 0, false);
+    addMesh(g, G('e1_arm', () => new THREE.CylinderGeometry(0.08, 0.07, 0.45, 6)), bodyMat, side * 0.46, 0.82, 0.06, 0.35, 0, side * -0.15, false);
+    addMesh(g, G('e1_claw', () => new THREE.ConeGeometry(0.07, 0.18, 5)), boneMat, side * 0.46, 0.56, 0.16, 0.9, 0, 0, false);
+    addMesh(g, G('e1_leg', () => new THREE.CylinderGeometry(0.1, 0.08, 0.42, 6)), darkMat, side * 0.18, 0.35, 0, 0, 0, 0, false);
+    addMesh(g, G('e1_foot', () => new THREE.BoxGeometry(0.18, 0.12, 0.28)), darkMat, side * 0.18, 0.1, 0.04, 0, 0, 0, false);
   }
-  addMesh(g, new THREE.ConeGeometry(0.09, 0.25, 5), boneMat, -0.38, 1.28, -0.05, 0, 0, 0.4);
-  addMesh(g, new THREE.ConeGeometry(0.09, 0.25, 5), boneMat, 0.38, 1.28, -0.05, 0, 0, -0.4);
+  addMesh(g, G('e1_spike', () => new THREE.ConeGeometry(0.09, 0.25, 5)), boneMat, -0.38, 1.28, -0.05, 0, 0, 0.4, false);
+  addMesh(g, G('e1_spike', () => new THREE.ConeGeometry(0.09, 0.25, 5)), boneMat, 0.38, 1.28, -0.05, 0, 0, -0.4, false);
   g.userData.flashMats = flash;
+  g.userData.ownMats = own;
   return g;
 }
 
 function buildRangedEnemy() {
   const g = new THREE.Group();
   const flash = [];
-  const robe = mat(0x4a2b6b, 0.2, 0.8);
-  const dark = mat(0x20142e, 0.3, 0.7);
-  const glow = mat(0xb388ff, 0.1, 0.2, 0xb388ff, 2.4);
-  const wood = mat(0x3e2723, 0.1, 0.9);
+  const robe = EM.rangedRobe.clone();
+  const dark = EM.rangedDark.clone();
+  const wood = EM.rangedWood.clone();
+  const glow = EM.rangedGlow;
+  const own = [robe, dark, wood];
   flash.push(flashEntry(robe), flashEntry(dark), flashEntry(wood));
 
-  addMesh(g, new THREE.ConeGeometry(0.45, 1.15, 6), robe, 0, 0.78, 0);
-  addMesh(g, new THREE.ConeGeometry(0.3, 0.55, 6), dark, 0, 1.35, 0, 0.1, 0, 0);
-  addMesh(g, new THREE.SphereGeometry(0.18, 10, 8), dark, 0, 1.38, 0.08);
-  addMesh(g, new THREE.BoxGeometry(0.06, 0.04, 0.03), glow, -0.07, 1.4, 0.24);
-  addMesh(g, new THREE.BoxGeometry(0.06, 0.04, 0.03), glow, 0.07, 1.4, 0.24);
-  addMesh(g, new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), wood, 0.45, 0.95, 0.15, 0, 0, 0.18);
-  addMesh(g, new THREE.SphereGeometry(0.1, 10, 8), glow, 0.58, 1.72, 0.15);
-  addMesh(g, new THREE.TorusGeometry(0.15, 0.025, 6, 12), glow, 0.58, 1.72, 0.15, Math.PI / 2, 0, 0);
-  addMesh(g, new THREE.ConeGeometry(0.18, 0.4, 5), dark, -0.32, 0.98, 0.1, 0, 0, 0.5);
-  addMesh(g, new THREE.ConeGeometry(0.18, 0.4, 5), dark, 0.32, 0.98, 0.1, 0, 0, -0.5);
+  addMesh(g, G('e2_robe', () => new THREE.ConeGeometry(0.45, 1.15, 6)), robe, 0, 0.78, 0, 0, 0, 0, true);
+  addMesh(g, G('e2_hood', () => new THREE.ConeGeometry(0.3, 0.55, 6)), dark, 0, 1.35, 0, 0.1, 0, 0, true);
+  addMesh(g, G('e2_face', () => new THREE.SphereGeometry(0.18, 10, 8)), dark, 0, 1.38, 0.08, 0, 0, 0, false);
+  addMesh(g, G('e2_eye', () => new THREE.BoxGeometry(0.06, 0.04, 0.03)), glow, -0.07, 1.4, 0.24, 0, 0, 0, false);
+  addMesh(g, G('e2_eye', () => new THREE.BoxGeometry(0.06, 0.04, 0.03)), glow, 0.07, 1.4, 0.24, 0, 0, 0, false);
+  addMesh(g, G('e2_staff', () => new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6)), wood, 0.45, 0.95, 0.15, 0, 0, 0.18, false);
+  addMesh(g, G('e2_orb', () => new THREE.SphereGeometry(0.1, 10, 8)), glow, 0.58, 1.72, 0.15, 0, 0, 0, false);
+  addMesh(g, G('e2_ring', () => new THREE.TorusGeometry(0.15, 0.025, 6, 12)), glow, 0.58, 1.72, 0.15, Math.PI / 2, 0, 0, false);
+  addMesh(g, G('e2_sleeve', () => new THREE.ConeGeometry(0.18, 0.4, 5)), dark, -0.32, 0.98, 0.1, 0, 0, 0.5, false);
+  addMesh(g, G('e2_sleeve', () => new THREE.ConeGeometry(0.18, 0.4, 5)), dark, 0.32, 0.98, 0.1, 0, 0, -0.5, false);
   g.userData.flashMats = flash;
+  g.userData.ownMats = own;
   return g;
 }
 
 function buildFastEnemy() {
   const g = new THREE.Group();
   const flash = [];
-  const bodyMat = mat(0x5c7a1e, 0.3, 0.6);
-  const darkMat = mat(0x26330e, 0.4, 0.65);
-  const bladeMat = mat(0xd7e3ea, 0.9, 0.2);
-  const eyeMat = mat(0xffee58, 0.1, 0.2, 0xffee58, 2.6);
-  flash.push(flashEntry(bodyMat), flashEntry(darkMat), flashEntry(bladeMat));
+  const bodyMat = EM.fastBody.clone();
+  const darkMat = EM.fastDark.clone();
+  const blade = EM.fastBlade.clone();
+  const eyeMat = EM.fastEye;
+  const own = [bodyMat, darkMat, blade];
+  flash.push(flashEntry(bodyMat), flashEntry(darkMat), flashEntry(blade));
 
-  addMesh(g, new THREE.BoxGeometry(0.5, 0.38, 0.95), bodyMat, 0, 0.62, 0);
-  addMesh(g, new THREE.BoxGeometry(0.36, 0.28, 0.4), darkMat, 0, 0.68, 0.55);
-  addMesh(g, new THREE.BoxGeometry(0.07, 0.06, 0.04), eyeMat, -0.1, 0.72, 0.77);
-  addMesh(g, new THREE.BoxGeometry(0.07, 0.06, 0.04), eyeMat, 0.1, 0.72, 0.77);
-  addMesh(g, new THREE.ConeGeometry(0.08, 0.32, 4), darkMat, -0.15, 0.9, 0.42, -0.5, 0, 0.2);
-  addMesh(g, new THREE.ConeGeometry(0.08, 0.32, 4), darkMat, 0.15, 0.9, 0.42, -0.5, 0, -0.2);
+  addMesh(g, G('e3_body', () => new THREE.BoxGeometry(0.5, 0.38, 0.95)), bodyMat, 0, 0.62, 0, 0, 0, 0, true);
+  addMesh(g, G('e3_head', () => new THREE.BoxGeometry(0.36, 0.28, 0.4)), darkMat, 0, 0.68, 0.55, 0, 0, 0, true);
+  addMesh(g, G('e3_eye', () => new THREE.BoxGeometry(0.07, 0.06, 0.04)), eyeMat, -0.1, 0.72, 0.77, 0, 0, 0, false);
+  addMesh(g, G('e3_eye', () => new THREE.BoxGeometry(0.07, 0.06, 0.04)), eyeMat, 0.1, 0.72, 0.77, 0, 0, 0, false);
+  addMesh(g, G('e3_ear', () => new THREE.ConeGeometry(0.08, 0.32, 4)), darkMat, -0.15, 0.9, 0.42, -0.5, 0, 0.2, false);
+  addMesh(g, G('e3_ear', () => new THREE.ConeGeometry(0.08, 0.32, 4)), darkMat, 0.15, 0.9, 0.42, -0.5, 0, -0.2, false);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      addMesh(g, new THREE.CylinderGeometry(0.05, 0.045, 0.42, 6), darkMat, sx * 0.22, 0.3, sz * 0.3, sz * 0.15, 0, sx * -0.1);
-      addMesh(g, new THREE.BoxGeometry(0.1, 0.06, 0.16), darkMat, sx * 0.22, 0.08, sz * 0.35);
+      addMesh(g, G('e3_leg', () => new THREE.CylinderGeometry(0.05, 0.045, 0.42, 6)), darkMat, sx * 0.22, 0.3, sz * 0.3, sz * 0.15, 0, sx * -0.1, false);
+      addMesh(g, G('e3_paw', () => new THREE.BoxGeometry(0.1, 0.06, 0.16)), darkMat, sx * 0.22, 0.08, sz * 0.35, 0, 0, 0, false);
     }
   }
   for (const sx of [-1, 1]) {
-    addMesh(g, new THREE.BoxGeometry(0.08, 0.08, 0.72), bladeMat, sx * 0.38, 0.62, 0.5, -0.25, sx * 0.25, 0);
-    addMesh(g, new THREE.ConeGeometry(0.07, 0.22, 4), bladeMat, sx * 0.46, 0.55, 0.92, -0.25, sx * 0.25, 0);
+    addMesh(g, G('e3_blade', () => new THREE.BoxGeometry(0.08, 0.08, 0.72)), blade, sx * 0.38, 0.62, 0.5, -0.25, sx * 0.25, 0, false);
+    addMesh(g, G('e3_tip', () => new THREE.ConeGeometry(0.07, 0.22, 4)), blade, sx * 0.46, 0.55, 0.92, -0.25, sx * 0.25, 0, false);
   }
   g.userData.flashMats = flash;
+  g.userData.ownMats = own;
   return g;
 }
 
 function buildEliteEnemy() {
   const g = new THREE.Group();
   const flash = [];
-  const dark = mat(0x241b18, 0.55, 0.5);
-  const goldEl = mat(0x9a6b1f, 0.85, 0.3);
-  const skin = mat(0x3d2a22, 0.3, 0.7);
-  const boneEl = mat(0xd9c7a3, 0.2, 0.65);
-  const core = mat(0xff3d00, 0.1, 0.2, 0xff3d00, 2.8);
-  const eye = mat(0xff1744, 0.1, 0.2, 0xff1744, 3.0);
+  const dark = EM.eliteDark.clone();
+  const goldEl = EM.eliteGold.clone();
+  const skin = EM.eliteSkin.clone();
+  const boneEl = EM.eliteBone.clone();
+  const core = EM.eliteCore;
+  const eye = EM.eliteEye;
+  const own = [dark, goldEl, skin, boneEl];
   flash.push(flashEntry(dark), flashEntry(goldEl), flashEntry(skin), flashEntry(boneEl));
 
-  addMesh(g, new THREE.BoxGeometry(0.95, 1.05, 0.75), dark, 0, 1.35, 0);
-  addMesh(g, new THREE.CylinderGeometry(0.55, 0.45, 0.22, 8), goldEl, 0, 1.93, 0);
-  addMesh(g, new THREE.OctahedronGeometry(0.19), core, 0, 1.45, 0.42);
-  addMesh(g, new THREE.SphereGeometry(0.34, 12, 10), skin, 0, 2.12, 0);
-  addMesh(g, new THREE.BoxGeometry(0.5, 0.16, 0.22), dark, 0, 2.06, 0.16);
-  addMesh(g, new THREE.BoxGeometry(0.1, 0.06, 0.04), eye, -0.14, 2.12, 0.35);
-  addMesh(g, new THREE.BoxGeometry(0.1, 0.06, 0.04), eye, 0.14, 2.12, 0.35);
-
+  addMesh(g, G('el_chest', () => new THREE.BoxGeometry(0.95, 1.05, 0.75)), dark, 0, 1.35, 0, 0, 0, 0, true);
+  addMesh(g, G('el_collar', () => new THREE.CylinderGeometry(0.55, 0.45, 0.22, 8)), goldEl, 0, 1.93, 0, 0, 0, 0, true);
+  addMesh(g, G('el_core', () => new THREE.OctahedronGeometry(0.19)), core, 0, 1.45, 0.42, 0, 0, 0, false);
+  addMesh(g, G('el_head', () => new THREE.SphereGeometry(0.34, 12, 10)), skin, 0, 2.12, 0, 0, 0, 0, true);
+  addMesh(g, G('el_jaw', () => new THREE.BoxGeometry(0.5, 0.16, 0.22)), dark, 0, 2.06, 0.16, 0, 0, 0, false);
+  addMesh(g, G('el_eye', () => new THREE.BoxGeometry(0.1, 0.06, 0.04)), eye, -0.14, 2.12, 0.35, 0, 0, 0, false);
+  addMesh(g, G('el_eye', () => new THREE.BoxGeometry(0.1, 0.06, 0.04)), eye, 0.14, 2.12, 0.35, 0, 0, 0, false);
   for (const s of [-1, 1]) {
-    addMesh(g, new THREE.ConeGeometry(0.12, 0.55, 5), boneEl, s * 0.26, 2.5, -0.04, -0.25, 0, s * 0.35);
-    addMesh(g, new THREE.SphereGeometry(0.35, 10, 8), goldEl, s * 0.78, 1.82, 0);
-    addMesh(g, new THREE.ConeGeometry(0.16, 0.48, 5), boneEl, s * 0.86, 2.18, 0, 0, 0, s * -0.35);
-    addMesh(g, new THREE.CylinderGeometry(0.2, 0.18, 0.85, 8), skin, s * 0.86, 1.25, 0.05, 0.15, 0, s * -0.12);
-    addMesh(g, new THREE.SphereGeometry(0.27, 10, 8), dark, s * 0.92, 0.78, 0.18);
-    addMesh(g, new THREE.CylinderGeometry(0.2, 0.17, 0.62, 8), dark, s * 0.34, 0.5, 0);
-    addMesh(g, new THREE.BoxGeometry(0.36, 0.2, 0.55), dark, s * 0.34, 0.12, 0.08);
-    addMesh(g, new THREE.BoxGeometry(0.4, 0.08, 0.58), goldEl, s * 0.34, 0.04, 0.08);
+    addMesh(g, G('el_horn', () => new THREE.ConeGeometry(0.12, 0.55, 5)), boneEl, s * 0.26, 2.5, -0.04, -0.25, 0, s * 0.35, false);
+    addMesh(g, G('el_shpad', () => new THREE.SphereGeometry(0.35, 10, 8)), goldEl, s * 0.78, 1.82, 0, 0, 0, 0, true);
+    addMesh(g, G('el_shspike', () => new THREE.ConeGeometry(0.16, 0.48, 5)), boneEl, s * 0.86, 2.18, 0, 0, 0, s * -0.35, false);
+    addMesh(g, G('el_arm', () => new THREE.CylinderGeometry(0.2, 0.18, 0.85, 8)), skin, s * 0.86, 1.25, 0.05, 0.15, 0, s * -0.12, false);
+    addMesh(g, G('el_fist', () => new THREE.SphereGeometry(0.27, 10, 8)), dark, s * 0.92, 0.78, 0.18, 0, 0, 0, false);
+    addMesh(g, G('el_leg', () => new THREE.CylinderGeometry(0.2, 0.17, 0.62, 8)), dark, s * 0.34, 0.5, 0, 0, 0, 0, false);
+    addMesh(g, G('el_foot', () => new THREE.BoxGeometry(0.36, 0.2, 0.55)), dark, s * 0.34, 0.12, 0.08, 0, 0, 0, false);
+    addMesh(g, G('el_foottrim', () => new THREE.BoxGeometry(0.4, 0.08, 0.58)), goldEl, s * 0.34, 0.04, 0.08, 0, 0, 0, false);
   }
   g.userData.flashMats = flash;
+  g.userData.ownMats = own;
   return g;
+}
+function disposeEnemy(e) {
+  if (e.userData.ownMats) {
+    for (const m of e.userData.ownMats) m.dispose();
+    e.userData.ownMats = null;
+  }
+}
+
+/* ---------- 复用特效资源 ---------- */
+const arcGeos = WEAPONS.map(w => {
+  const half = w.arc;
+  return {
+    fan: new THREE.CircleGeometry(1, 32, -Math.PI / 2 - half, half * 2),
+    edge: new THREE.RingGeometry(0.96, 1, 32, 1, -Math.PI / 2 - half, half * 2)
+  };
+});
+const arcFanMat = new THREE.MeshBasicMaterial({ color: 0xffee55, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+const arcEdgeMat = new THREE.MeshBasicMaterial({ color: 0xffee55, side: THREE.DoubleSide, transparent: true, opacity: 0 });
+const arcHolder = new THREE.Group();
+const arcFan = new THREE.Mesh(arcGeos[0].fan, arcFanMat);
+arcFan.rotation.x = -Math.PI / 2;
+const arcEdge = new THREE.Mesh(arcGeos[0].edge, arcEdgeMat);
+arcEdge.rotation.x = -Math.PI / 2;
+arcEdge.position.y = 0.01;
+arcHolder.add(arcFan, arcEdge);
+arcHolder.visible = false;
+scene.add(arcHolder);
+let arcLife = 0;
+
+/* 弹丸共享资源 */
+const projGeo = new THREE.SphereGeometry(0.24, 10, 8);
+const projMat = new THREE.MeshBasicMaterial({ color: 0xb388ff });
+const projOuterGeo = new THREE.SphereGeometry(0.34, 10, 8);
+const projOuterMat = new THREE.MeshBasicMaterial({ color: 0x7c4dff, transparent: true, opacity: 0.35, depthWrite: false });
+
+/* 精英预警共享资源 */
+const warnDiscGeo = new THREE.CircleGeometry(4.0, 36);
+const warnEdgeGeo = new THREE.RingGeometry(3.86, 4.0, 48);
+const warnDiscMat = new THREE.MeshBasicMaterial({ color: 0xff1744, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+const warnEdgeMat = new THREE.MeshBasicMaterial({ color: 0xff5252, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+
+/* 粒子共享资源 */
+const particleGeo = new THREE.OctahedronGeometry(0.11, 0);
+const particleMats = {
+  hit: new THREE.MeshBasicMaterial({ color: 0xffee55 }),
+  kill: new THREE.MeshBasicMaterial({ color: 0xff7043 }),
+  player: new THREE.MeshBasicMaterial({ color: 0x4fc3f7 }),
+  heal: new THREE.MeshBasicMaterial({ color: 0x69f0ae }),
+  elite: new THREE.MeshBasicMaterial({ color: 0xff1744 })
+};
+const particles = [];
+const MAX_PARTICLES = 72;
+function spawnBurst(x, y, z, matKey, count = 6, speed = 3) {
+  for (let i = 0; i < count; i++) {
+    if (particles.length >= MAX_PARTICLES) {
+      const old = particles.shift();
+      scene.remove(old.mesh);
+    }
+    const m = new THREE.Mesh(particleGeo, particleMats[matKey] || particleMats.hit);
+    m.position.set(x, y, z);
+    const a = Math.random() * Math.PI * 2;
+    const sp = speed * (0.45 + Math.random() * 0.8);
+    const vy = 1.2 + Math.random() * speed * 0.6;
+    scene.add(m);
+    particles.push({ mesh: m, vx: Math.cos(a) * sp, vy, vz: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.2, maxLife: 0.55 });
+  }
 }
 
 /* ---------- 游戏状态 ---------- */
 const enemies = [];
 const projectiles = [];
 const warnings = [];
-const tempEffects = [];
-
 let gameState = 'menu';
 let currentLevelIdx = 1;
 let levelScale = 1;
 let maxWave = 3;
-
 let hp = 100;
 let wave = 1, waveKills = 0, waveTarget = 6;
 let totalKills = 0, elapsedTime = 0;
@@ -517,20 +671,19 @@ let attackCooldown = 0, cdMax = currentWeapon.cd;
 let hurtCooldown = 0, spawnTimer = 0;
 let attackQueued = false, swing = 0, swingDur = 0.22;
 let moveX = 0, moveZ = 0, walkT = 0, idleT = 0, menuT = 0;
-let paused = false;
-let upgradeOpen = false;
+let paused = false, upgradeOpen = false;
 let bannerTimer = null;
-let eliteSpawnedThisWave = false;
-let eliteAlive = false;
-
+let eliteSpawnedThisWave = false, eliteAlive = false;
+let shake = 0, hurtFlash = 0;
 let level = 1, exp = 0, expNext = 5;
 const stats = {
   maxHp: 100, dmgMul: 1, dmgAdd: 0, cdMul: 1, rangeMul: 1,
-  speed: 6, killHeal: 0, damageTakenMul: 1
+  speed: 6, killHeal: 0, damageTakenMul: 1, crit: 0, critMul: 2, expMul: 1
 };
 
 /* ---------- DOM ---------- */
 const gameEl = document.getElementById('game');
+const vignette = document.getElementById('vignette');
 const hud = document.getElementById('hud');
 const hudTop = document.getElementById('hudTop');
 const hudBottom = document.getElementById('hudBottom');
@@ -543,6 +696,7 @@ const atkWord = document.getElementById('atkWord');
 const atkNum = document.getElementById('atkNum');
 const wpnBtn = document.getElementById('wpn');
 const pauseBtn = document.getElementById('pauseBtn');
+const muteBtn = document.getElementById('muteBtn');
 const waveBanner = document.getElementById('waveBanner');
 const startScreen = document.getElementById('startScreen');
 const levelScreen = document.getElementById('levelScreen');
@@ -556,11 +710,9 @@ const orientMenu = document.getElementById('orientMenu');
 /* ---------- 布局与方向 ---------- */
 let mode = 'auto';
 let rotated = false;
-
 function camDist() {
   return camera.aspect > 1.4 ? 8.5 : 10.5;
 }
-
 function applyLayout() {
   const sw = window.innerWidth;
   const sh = window.innerHeight;
@@ -585,14 +737,11 @@ function applyLayout() {
   camera.updateProjectionMatrix();
   renderer.setSize(w, h, false);
 
-  if (gameState === 'playing' || gameState === 'paused') {
-    if (!paused) {
-      camera.position.set(player.position.x, 7.5, player.position.z + camDist());
-      camera.lookAt(player.position.x, 0.95, player.position.z);
-    }
+  if ((gameState === 'playing' || gameState === 'paused') && !paused) {
+    camera.position.set(player.position.x, 7.5, player.position.z + camDist());
+    camera.lookAt(player.position.x, 0.95, player.position.z);
   }
 }
-
 function updateOrientLabel() {
   const map = { auto: '自动', landscape: '横屏', portrait: '竖屏' };
   document.getElementById('orient').textContent = '方向: ' + map[mode];
@@ -614,12 +763,12 @@ function updateUI() {
   atkBtn.style.display = inGame ? 'block' : 'none';
   wpnBtn.style.display = inGame ? 'block' : 'none';
   pauseBtn.style.display = (gameState === 'playing') ? 'block' : 'none';
+  muteBtn.style.display = (gameState === 'playing' || gameState === 'paused') ? 'block' : 'none';
 
   if (gameState !== 'playing' && gameState !== 'paused') {
     waveBanner.style.opacity = 0;
   }
 }
-
 function renderLevelSelect() {
   levelGrid.innerHTML = '';
   LEVELS.forEach((lv, i) => {
@@ -642,13 +791,13 @@ function renderLevelSelect() {
     } else {
       card.addEventListener('pointerdown', e => {
         e.preventDefault(); e.stopPropagation();
+        initAudio();
         startLevel(i + 1);
       });
     }
     levelGrid.appendChild(card);
   });
 }
-
 function showLevelSelect() {
   clearAllEntities();
   gameState = 'select';
@@ -656,11 +805,11 @@ function showLevelSelect() {
   upgradeOpen = false;
   upgradeModal.style.display = 'none';
   waveBanner.style.opacity = 0;
+  vignette.style.opacity = 0;
   moveX = 0; moveZ = 0; setStick(0, 0);
   renderLevelSelect();
   updateUI();
 }
-
 function openPauseMenu() {
   if (gameState !== 'playing' || upgradeOpen) return;
   gameState = 'paused';
@@ -668,7 +817,6 @@ function openPauseMenu() {
   moveX = 0; moveZ = 0; setStick(0, 0);
   updateUI();
 }
-
 function resumeGame() {
   if (gameState !== 'paused') return;
   gameState = 'playing';
@@ -683,31 +831,26 @@ function removeEliteBars(e) {
   e.userData.barBg = null;
   e.userData.barFill = null;
 }
-
 function clearAllEntities() {
   for (const e of enemies) {
     scene.remove(e);
     if (e.userData.type === 'elite') removeEliteBars(e);
+    disposeEnemy(e);
   }
   enemies.length = 0;
   for (const p of projectiles) scene.remove(p.mesh);
   projectiles.length = 0;
   for (const w of warnings) scene.remove(w.group);
   warnings.length = 0;
-  for (const t of tempEffects) scene.remove(t);
-  tempEffects.length = 0;
+  for (const p of particles) scene.remove(p.mesh);
+  particles.length = 0;
+  arcHolder.visible = false;
+  arcLife = 0;
+  shake = 0;
+  hurtFlash = 0;
   eliteAlive = false;
   eliteSpawnedThisWave = false;
-}
-
-function addTempEffect(obj, ms) {
-  scene.add(obj);
-  tempEffects.push(obj);
-  setTimeout(() => {
-    scene.remove(obj);
-    const idx = tempEffects.indexOf(obj);
-    if (idx >= 0) tempEffects.splice(idx, 1);
-  }, ms);
+  vignette.style.opacity = 0;
 }
 
 /* ---------- 波次与关卡 ---------- */
@@ -717,7 +860,6 @@ function showWaveBanner(text) {
   clearTimeout(bannerTimer);
   bannerTimer = setTimeout(() => { waveBanner.style.opacity = 0; }, 1200);
 }
-
 function startLevel(idx) {
   currentLevelIdx = idx;
   maxWave = LEVELS[idx - 1].waves;
@@ -741,6 +883,7 @@ function startLevel(idx) {
   stats.cdMul = 1; stats.rangeMul = 1;
   stats.speed = 6; stats.killHeal = 0;
   stats.damageTakenMul = 1;
+  stats.crit = 0; stats.critMul = 2; stats.expMul = 1;
   hp = stats.maxHp;
 
   attackCooldown = 0;
@@ -757,12 +900,12 @@ function startLevel(idx) {
   updateUI();
   showWaveBanner(`第 ${currentLevelIdx} 关 · 第 1/${maxWave} 波`);
 }
-
 function nextWave() {
   wave++;
   waveKills = 0;
   waveTarget = 6 + (wave - 1) * 2 + (currentLevelIdx - 1) * 2;
   hp = Math.min(stats.maxHp, hp + 20);
+  spawnBurst(player.position.x, 1.0, player.position.z, 'heal', 8, 2.5);
 
   for (const w of warnings) scene.remove(w.group);
   warnings.length = 0;
@@ -770,8 +913,8 @@ function nextWave() {
 
   spawnTimer = Math.min(spawnTimer, 0.8);
   showWaveBanner(`第 ${wave}/${maxWave} 波`);
+  tone(520, 0.12, 'triangle', 0.09, 680);
 }
-
 function finishLevel(win) {
   if (gameState !== 'playing') return;
   gameState = 'result';
@@ -787,6 +930,14 @@ function finishLevel(win) {
       saveProgress();
       unlockedNew = true;
     }
+  }
+
+  if (win) {
+    tone(523, 0.12, 'sine', 0.1);
+    setTimeout(() => tone(659, 0.14, 'sine', 0.1), 100);
+    setTimeout(() => tone(784, 0.2, 'sine', 0.12), 210);
+  } else {
+    tone(220, 0.25, 'sawtooth', 0.12, 80);
   }
 
   const title = document.getElementById('resTitle');
@@ -814,7 +965,6 @@ function finishLevel(win) {
 /* ---------- 摇杆 ---------- */
 let joyId = null, cx = 0, cy = 0;
 function setStick(dx, dy) { stick.style.transform = `translate(${dx}px,${dy}px)`; }
-
 joy.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (gameState !== 'playing' || paused) return;
@@ -846,55 +996,63 @@ joy.addEventListener('pointercancel', endJoy);
 /* ---------- 按钮事件 ---------- */
 atkBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
+  initAudio();
   if (gameState !== 'playing' || paused) return;
   if (attackCooldown <= 0) attackQueued = true;
 });
-
 wpnBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (gameState !== 'playing' || paused) return;
+  weaponGroups[weaponIdx].visible = false;
   weaponIdx = (weaponIdx + 1) % WEAPONS.length;
   currentWeapon = WEAPONS[weaponIdx];
-  buildWeapon(currentWeapon);
+  weaponGroups[weaponIdx].visible = true;
+  wpnBtn.textContent = currentWeapon.name;
+  // 切武器后给极短硬直，防止取消前后摇
+  attackCooldown = Math.max(attackCooldown, 0.16);
+  cdMax = Math.max(0.16, currentWeapon.cd * stats.cdMul);
+  tone(460, 0.05, 'triangle', 0.06, 620);
 });
-
 pauseBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   openPauseMenu();
 });
+muteBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  muted = !muted;
+  try { localStorage.setItem('dungeon_muted', muted ? '1' : '0'); } catch (err) {}
+  updateMuteBtn();
+  if (!muted) { initAudio(); tone(600, 0.06, 'sine', 0.08); }
+});
 
 document.getElementById('startBtn').addEventListener('pointerdown', e => {
   e.preventDefault();
+  initAudio();
+  tone(440, 0.08, 'triangle', 0.08, 660);
   showLevelSelect();
 });
-
 document.getElementById('btnSelectBack').addEventListener('pointerdown', e => {
   e.preventDefault();
   gameState = 'menu';
   clearAllEntities();
   updateUI();
 });
-
 document.getElementById('btnResume').addEventListener('pointerdown', e => {
   e.preventDefault();
   resumeGame();
 });
-
 document.getElementById('btnReplayPause').addEventListener('pointerdown', e => {
   e.preventDefault();
   startLevel(currentLevelIdx);
 });
-
 document.getElementById('btnExitPause').addEventListener('pointerdown', e => {
   e.preventDefault();
   showLevelSelect();
 });
-
 document.getElementById('btnReplayRes').addEventListener('pointerdown', e => {
   e.preventDefault();
   startLevel(currentLevelIdx);
 });
-
 document.getElementById('btnExitRes').addEventListener('pointerdown', e => {
   e.preventDefault();
   showLevelSelect();
@@ -914,22 +1072,32 @@ orientMenu.addEventListener('pointerdown', e => {
   applyLayout();
 });
 
+/* 切后台自动暂停 */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && gameState === 'playing' && !upgradeOpen) {
+    openPauseMenu();
+  }
+});
+
 /* ---------- 肉鸽升级 ---------- */
 const UPGRADES = [
-  { name: '狂战之怒', desc: '攻击伤害 +30%', apply: () => { stats.dmgMul *= 1.3; } },
-  { name: '迅捷之手', desc: '攻击冷却 -20%', apply: () => { stats.cdMul *= 0.8; } },
-  { name: '长柄精通', desc: '攻击范围 +20%', apply: () => { stats.rangeMul *= 1.2; } },
-  { name: '钢铁之躯', desc: '最大生命 +30 并回复 30', apply: () => { stats.maxHp += 30; hp = Math.min(stats.maxHp, hp + 30); } },
-  { name: '疾风步', desc: '移动速度 +15%', apply: () => { stats.speed *= 1.15; } },
-  { name: '嗜血', desc: '每次击杀回复 6 点生命', apply: () => { stats.killHeal += 6; } },
-  { name: '铁壁', desc: '受到的伤害 -20%', apply: () => { stats.damageTakenMul *= 0.8; } },
-  { name: '巨力', desc: '基础攻击伤害 +1', apply: () => { stats.dmgAdd += 1; } }
+  { icon: '🔥', name: '狂战之怒', desc: '攻击伤害 +30%', apply: () => { stats.dmgMul *= 1.3; } },
+  { icon: '⚡', name: '迅捷之手', desc: '攻击冷却 -20%', apply: () => { stats.cdMul *= 0.8; } },
+  { icon: '📏', name: '长柄精通', desc: '攻击范围 +20%', apply: () => { stats.rangeMul *= 1.2; } },
+  { icon: '🛡️', name: '钢铁之躯', desc: '最大生命 +30 并回复 30', apply: () => { stats.maxHp += 30; hp = Math.min(stats.maxHp, hp + 30); } },
+  { icon: '👢', name: '疾风步', desc: '移动速度 +15%', apply: () => { stats.speed *= 1.15; } },
+  { icon: '🩸', name: '嗜血', desc: '每次击杀回复 6 点生命', apply: () => { stats.killHeal += 6; } },
+  { icon: '🧱', name: '铁壁', desc: '受到的伤害 -20%', apply: () => { stats.damageTakenMul *= 0.8; } },
+  { icon: '💪', name: '巨力', desc: '基础攻击伤害 +1', apply: () => { stats.dmgAdd += 1; } },
+  { icon: '💥', name: '致命一击', desc: '暴击率 +15%（双倍伤害）', apply: () => { stats.crit += 0.15; } },
+  { icon: '🌀', name: '经验汲取', desc: '获得经验 +25%', apply: () => { stats.expMul *= 1.25; } }
 ];
 
 function showUpgradeChoice() {
   upgradeOpen = true;
   paused = true;
   moveX = 0; moveZ = 0; setStick(0, 0);
+  tone(600, 0.1, 'sine', 0.1, 900);
 
   const pool = [...UPGRADES];
   const choices = [];
@@ -941,12 +1109,7 @@ function showUpgradeChoice() {
   choices.forEach(u => {
     const card = document.createElement('div');
     card.className = 'upCard';
-    const h = document.createElement('h3');
-    h.textContent = u.name;
-    const p = document.createElement('p');
-    p.textContent = u.desc;
-    card.appendChild(h);
-    card.appendChild(p);
+    card.innerHTML = `<div class="upIcon">${u.icon || '✨'}</div><h3>${u.name}</h3><p>${u.desc}</p>`;
     card.addEventListener('pointerdown', e => {
       e.preventDefault();
       e.stopPropagation();
@@ -954,13 +1117,13 @@ function showUpgradeChoice() {
       upgradeModal.style.display = 'none';
       upgradeOpen = false;
       if (gameState === 'playing') paused = false;
+      tone(740, 0.08, 'triangle', 0.09);
       checkLevelUp();
     });
     upgradeList.appendChild(card);
   });
   upgradeModal.style.display = 'flex';
 }
-
 function checkLevelUp() {
   if (upgradeOpen || paused || gameState !== 'playing') return;
   if (exp >= expNext) {
@@ -982,7 +1145,6 @@ function pickEnemyType() {
   if (t <= 6) return r < 0.45 ? 'melee' : (r < 0.72 ? 'fast' : 'ranged');
   return r < 0.35 ? 'melee' : (r < 0.65 ? 'fast' : 'ranged');
 }
-
 function spawnEnemy(type) {
   type = type || pickEnemyType();
   let e;
@@ -1001,25 +1163,27 @@ function spawnEnemy(type) {
   e.userData.hit = 0;
   e.userData.phase = Math.random() * 6;
   e.userData.stun = 0;
+  e.userData.kx = 0;
+  e.userData.kz = 0;
 
   if (type === 'melee') {
     e.userData.hp = Math.max(1, Math.round((2 + wave) * levelScale));
     e.userData.maxHp = e.userData.hp;
     e.userData.speed = (1.3 + wave * 0.15 + Math.random() * 0.5) * (0.9 + levelScale * 0.1);
     e.userData.damage = Math.round((6 + wave * 2) * levelScale);
-    e.userData.hitRadius = 1.25;
+    e.userData.hitRadius = 1.2;
   } else if (type === 'fast') {
     e.userData.hp = Math.max(1, Math.round((1 + wave * 0.7) * levelScale));
     e.userData.maxHp = e.userData.hp;
     e.userData.speed = (3.4 + wave * 0.12 + Math.random() * 0.4) * (0.9 + levelScale * 0.08);
     e.userData.damage = Math.round((5 + wave * 2) * levelScale);
-    e.userData.hitRadius = 1.15;
+    e.userData.hitRadius = 1.1;
   } else {
     e.userData.hp = Math.max(1, Math.round((2 + wave) * levelScale));
     e.userData.maxHp = e.userData.hp;
     e.userData.speed = (1.1 + wave * 0.1) * (0.9 + levelScale * 0.08);
     e.userData.damage = Math.round((5 + wave * 2) * levelScale);
-    e.userData.hitRadius = 1.15;
+    e.userData.hitRadius = 1.1;
     e.userData.shootCd = 1.2 + Math.random() * 1.5;
   }
 
@@ -1044,7 +1208,6 @@ function createEliteBars(e) {
   e.userData.barFill = barFill;
   e.userData.barY = barY;
 }
-
 function spawnElite() {
   eliteSpawnedThisWave = true;
   eliteAlive = true;
@@ -1060,27 +1223,23 @@ function spawnElite() {
   e.userData.maxHp = e.userData.hp;
   e.userData.speed = 0.9 + wave * 0.05;
   e.userData.damage = Math.round((18 + wave * 5) * levelScale);
-  e.userData.hitRadius = 1.75;
+  e.userData.hitRadius = 1.7;
   e.userData.hit = 0;
   e.userData.phase = Math.random() * 6;
   e.userData.stun = 0;
+  e.userData.kx = 0;
+  e.userData.kz = 0;
   e.userData.skillCd = 2.0;
   createEliteBars(e);
   scene.add(e);
   enemies.push(e);
   showWaveBanner('精英出现！');
+  tone(110, 0.4, 'sawtooth', 0.14, 60);
 }
 
 function spawnProjectile(from, to, damage) {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0xb388ff })
-  );
-  const outer = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0x7c4dff, transparent: true, opacity: 0.35, depthWrite: false })
-  );
-  mesh.add(outer);
+  const mesh = new THREE.Mesh(projGeo, projMat);
+  mesh.add(new THREE.Mesh(projOuterGeo, projOuterMat));
   mesh.position.set(from.x, 1.1, from.z);
   const dx = to.x - from.x;
   const dz = to.z - from.z;
@@ -1088,71 +1247,67 @@ function spawnProjectile(from, to, damage) {
   const speed = 8;
   scene.add(mesh);
   projectiles.push({ mesh, vx: dx / len * speed, vz: dz / len * speed, damage, life: 4.0 });
+  tone(320, 0.06, 'sine', 0.05, 520);
 }
 
-function addWarning(x, z, radius, damage) {
+function addWarning(x, z, damage) {
   const group = new THREE.Group();
-  const discMat = new THREE.MeshBasicMaterial({
-    color: 0xff1744, transparent: true, opacity: 0.22,
-    side: THREE.DoubleSide, depthWrite: false
-  });
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, 36), discMat);
+  const disc = new THREE.Mesh(warnDiscGeo, warnDiscMat);
   disc.rotation.x = -Math.PI / 2;
   disc.position.y = 0.06;
-  group.add(disc);
-
-  const edgeMat = new THREE.MeshBasicMaterial({
-    color: 0xff5252, transparent: true, opacity: 0.9,
-    side: THREE.DoubleSide, depthWrite: false
-  });
-  const edge = new THREE.Mesh(new THREE.RingGeometry(radius - 0.14, radius, 48), edgeMat);
+  const edge = new THREE.Mesh(warnEdgeGeo, warnEdgeMat);
   edge.rotation.x = -Math.PI / 2;
   edge.position.y = 0.07;
-  group.add(edge);
-
+  group.add(disc, edge);
   group.position.set(x, 0, z);
   scene.add(group);
-  warnings.push({ group, discMat, edgeMat, timer: 1.2, total: 1.2, x, z, radius, damage });
+  warnings.push({ group, timer: 1.2, x, z, radius: 4.0, damage });
+  tone(95, 0.35, 'sawtooth', 0.12, 55);
 }
 
-function showArc(range, half, x, z, ry) {
-  const holder = new THREE.Group();
-  holder.position.set(x, 0.08, z);
-  holder.rotation.y = ry;
-
-  const fan = new THREE.Mesh(
-    new THREE.CircleGeometry(range, 32, -Math.PI / 2 - half, half * 2),
-    new THREE.MeshBasicMaterial({
-      color: 0xffee55, side: THREE.DoubleSide, transparent: true, opacity: 0.3
-    })
-  );
-  fan.rotation.x = -Math.PI / 2;
-  holder.add(fan);
-
-  const edge = new THREE.Mesh(
-    new THREE.RingGeometry(range - 0.08, range, 32, 1, -Math.PI / 2 - half, half * 2),
-    new THREE.MeshBasicMaterial({
-      color: 0xffee55, side: THREE.DoubleSide, transparent: true, opacity: 0.85
-    })
-  );
-  edge.rotation.x = -Math.PI / 2;
-  edge.position.y = 0.01;
-  holder.add(edge);
-
-  addTempEffect(holder, 180);
+function showArcForAttack(range, half, x, z, ry) {
+  const g = arcGeos[weaponIdx];
+  arcFan.geometry = g.fan;
+  arcEdge.geometry = g.edge;
+  arcFan.scale.set(range, range, 1);
+  arcEdge.scale.set(range, range, 1);
+  arcHolder.position.set(x, 0.08, z);
+  arcHolder.rotation.y = ry;
+  arcHolder.visible = true;
+  arcLife = 0.18;
+  arcFanMat.opacity = 0.32;
+  arcEdgeMat.opacity = 0.85;
 }
 
 function attack() {
   swing = 1;
   const w = currentWeapon;
   const range = w.range * stats.rangeMul;
-  const dmg = Math.ceil(w.dmg * stats.dmgMul + stats.dmgAdd);
+  let dmg = Math.ceil(w.dmg * stats.dmgMul + stats.dmgAdd);
+  let isCrit = false;
+  if (stats.crit > 0 && Math.random() < stats.crit) {
+    dmg = Math.ceil(dmg * stats.critMul);
+    isCrit = true;
+  }
   const fx = Math.sin(player.rotation.y);
   const fz = Math.cos(player.rotation.y);
   const cosHalf = Math.cos(w.arc);
 
-  showArc(range, w.arc, player.position.x, player.position.z, player.rotation.y);
+  showArcForAttack(range, w.arc, player.position.x, player.position.z, player.rotation.y);
 
+  if (w.name === '锤') {
+    noise(0.12, 0.14, 260);
+    tone(130, 0.12, 'triangle', 0.1, 60);
+    shake = Math.max(shake, 0.22);
+  } else if (w.name === '矛') {
+    noise(0.06, 0.08, 1500);
+    tone(520, 0.06, 'triangle', 0.07, 920);
+  } else {
+    noise(0.07, 0.09, 1100);
+    tone(440, 0.06, 'triangle', 0.07, 220);
+  }
+
+  let hitAny = false;
   for (const e of enemies) {
     const dx = e.position.x - player.position.x;
     const dz = e.position.z - player.position.z;
@@ -1164,8 +1319,25 @@ function attack() {
     }
     e.userData.hp -= dmg;
     e.userData.hit = 0.16;
+    hitAny = true;
+
+    const knock = (w.knock || 0) * (e.userData.type === 'elite' ? 0.15 : 1);
+    if (knock > 0 && d > 0.01) {
+      e.userData.kx += (dx / d) * knock;
+      e.userData.kz += (dz / d) * knock;
+    }
+
+    const hx = e.position.x, hz = e.position.z;
+    spawnBurst(hx, 1.1, hz, isCrit ? 'elite' : 'hit', isCrit ? 9 : 4, isCrit ? 4 : 2.6);
   }
 
+  if (hitAny) {
+    tone(isCrit ? 880 : 220, 0.06, isCrit ? 'sine' : 'square', 0.09, isCrit ? 1200 : 110);
+    if (isCrit) shake = Math.max(shake, 0.28);
+    else if (w.name !== '锤') shake = Math.max(shake, 0.1);
+  }
+
+  // 击落弹丸
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     const dx = p.mesh.position.x - player.position.x;
@@ -1176,6 +1348,8 @@ function attack() {
       const dot = (dx * fx + dz * fz) / d;
       if (dot < cosHalf) continue;
     }
+    spawnBurst(p.mesh.position.x, p.mesh.position.y, p.mesh.position.z, 'hit', 4, 2.2);
+    tone(700, 0.05, 'triangle', 0.07, 950);
     scene.remove(p.mesh);
     projectiles.splice(i, 1);
   }
@@ -1189,6 +1363,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   idleT += dt;
 
+  /* 菜单/选关镜头 */
   if (gameState === 'menu' || gameState === 'select') {
     menuT += dt;
     legL.rotation.x *= 0.85;
@@ -1204,7 +1379,6 @@ function animate() {
     const a = menuT * 0.45 + Math.PI;
     camera.position.set(Math.sin(a) * r, 4.6, Math.cos(a) * r);
     camera.lookAt(0, 1.05, 0);
-
     renderer.render(scene, camera);
     return;
   }
@@ -1212,6 +1386,34 @@ function animate() {
   if (gameState === 'paused' || gameState === 'result') {
     renderer.render(scene, camera);
     return;
+  }
+
+  /* 粒子更新 */
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    p.vy -= 9 * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.z += p.vz * dt;
+    if (p.mesh.position.y < 0.06) { p.mesh.position.y = 0.06; p.vy *= -0.4; }
+    const s = Math.max(0.01, p.life / p.maxLife);
+    p.mesh.scale.setScalar(s);
+    p.mesh.rotation.x += dt * 8;
+    p.mesh.rotation.y += dt * 6;
+    if (p.life <= 0) {
+      scene.remove(p.mesh);
+      particles.splice(i, 1);
+    }
+  }
+
+  /* 攻击扇形淡出 */
+  if (arcLife > 0) {
+    arcLife -= dt;
+    const t = Math.max(0, arcLife / 0.18);
+    arcFanMat.opacity = 0.32 * t;
+    arcEdgeMat.opacity = 0.85 * t;
+    if (arcLife <= 0) arcHolder.visible = false;
   }
 
   if (!paused) {
@@ -1263,6 +1465,29 @@ function animate() {
 
     hurtCooldown -= dt;
 
+    /* 敌人间防堆叠分离 */
+    for (let i = 0; i < enemies.length; i++) {
+      const a = enemies[i];
+      for (let j = i + 1; j < enemies.length; j++) {
+        const b = enemies[j];
+        const dx = b.position.x - a.position.x;
+        const dz = b.position.z - a.position.z;
+        const minD = ((a.userData.hitRadius || 1.15) + (b.userData.hitRadius || 1.15)) * 0.72;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > 0.0001 && d2 < minD * minD) {
+          const d = Math.sqrt(d2);
+          const push = (minD - d) * 0.5;
+          const nx = dx / d, nz = dz / d;
+          const aw = a.userData.type === 'elite' ? 0.2 : 1;
+          const bw = b.userData.type === 'elite' ? 0.2 : 1;
+          a.position.x -= nx * push * aw;
+          a.position.z -= nz * push * aw;
+          b.position.x += nx * push * bw;
+          b.position.z += nz * push * bw;
+        }
+      }
+    }
+
     for (const e of enemies) {
       const type = e.userData.type;
       const dx = player.position.x - e.position.x;
@@ -1270,6 +1495,17 @@ function animate() {
       const d = Math.hypot(dx, dz);
 
       e.userData.stun = Math.max(0, e.userData.stun - dt);
+
+      // 击退衰减
+      if (e.userData.kx || e.userData.kz) {
+        e.position.x += e.userData.kx * dt;
+        e.position.z += e.userData.kz * dt;
+        const damp = Math.exp(-8 * dt);
+        e.userData.kx *= damp;
+        e.userData.kz *= damp;
+      }
+      e.position.x = Math.max(-25, Math.min(25, e.position.x));
+      e.position.z = Math.max(-25, Math.min(25, e.position.z));
 
       if (type === 'ranged') {
         if (d < 6) {
@@ -1294,7 +1530,7 @@ function animate() {
       } else if (type === 'elite') {
         e.userData.skillCd -= dt;
         if (e.userData.stun <= 0) {
-          if (d > 2.2) {
+          if (d > 2.2 && d > 0.01) {
             const sp = e.userData.speed;
             e.position.x += dx / d * sp * dt;
             e.position.z += dz / d * sp * dt;
@@ -1302,7 +1538,7 @@ function animate() {
           e.rotation.y = Math.atan2(dx, dz);
         }
         if (e.userData.skillCd <= 0 && d < 6.2) {
-          addWarning(e.position.x, e.position.z, 4.0, e.userData.damage);
+          addWarning(e.position.x, e.position.z, e.userData.damage);
           e.userData.skillCd = 4.2;
           e.userData.stun = 1.1;
         }
@@ -1322,10 +1558,15 @@ function animate() {
         }
       }
 
-      const hitR = e.userData.hitRadius || 1.25;
+      const hitR = e.userData.hitRadius || 1.2;
       if (d < hitR && hurtCooldown <= 0) {
-        hp -= Math.round(e.userData.damage * 0.45 * stats.damageTakenMul);
+        const dmg = Math.round(e.userData.damage * 0.45 * stats.damageTakenMul);
+        hp -= dmg;
         hurtCooldown = 0.6;
+        hurtFlash = 1;
+        shake = Math.max(shake, 0.18);
+        spawnBurst(player.position.x, 1.1, player.position.z, 'player', 5, 2.5);
+        tone(120, 0.14, 'sawtooth', 0.13, 55);
       }
 
       e.userData.hit = Math.max(0, e.userData.hit - dt);
@@ -1347,6 +1588,7 @@ function animate() {
       }
     }
 
+    /* 弹丸更新 */
     for (let i = projectiles.length - 1; i >= 0; i--) {
       const p = projectiles[i];
       p.mesh.position.x += p.vx * dt;
@@ -1358,6 +1600,9 @@ function animate() {
       const pd = Math.hypot(pdx, pdz);
       if (pd < 1.05) {
         hp -= Math.round(p.damage * stats.damageTakenMul);
+        hurtFlash = 1;
+        tone(140, 0.1, 'square', 0.1, 70);
+        spawnBurst(p.mesh.position.x, 1.0, p.mesh.position.z, 'player', 5, 2.4);
         scene.remove(p.mesh);
         projectiles.splice(i, 1);
         continue;
@@ -1368,12 +1613,13 @@ function animate() {
       }
     }
 
+    /* 精英震地预警 */
     for (let i = warnings.length - 1; i >= 0; i--) {
       const w = warnings[i];
       w.timer -= dt;
       const pulse = 0.16 + Math.abs(Math.sin(idleT * 10)) * 0.16;
-      w.discMat.opacity = pulse;
-      w.edgeMat.opacity = 0.7 + Math.abs(Math.sin(idleT * 14)) * 0.25;
+      warnDiscMat.opacity = pulse;
+      warnEdgeMat.opacity = 0.7 + Math.abs(Math.sin(idleT * 14)) * 0.25;
 
       if (w.timer <= 0) {
         const wdx = player.position.x - w.x;
@@ -1381,26 +1627,39 @@ function animate() {
         const wd = Math.hypot(wdx, wdz);
         if (wd < w.radius + 0.25) {
           hp -= Math.round(w.damage * stats.damageTakenMul);
+          hurtFlash = 1;
         }
+        shake = Math.max(shake, 0.35);
+        noise(0.16, 0.18, 220);
+        tone(75, 0.22, 'sawtooth', 0.14, 40);
+        spawnBurst(w.x, 0.5, w.z, 'elite', 14, 5.5);
         scene.remove(w.group);
         warnings.splice(i, 1);
       }
     }
 
+    /* 死亡清理与经验 */
     let gainedExp = 0;
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       if (e.userData.hp <= 0) {
         scene.remove(e);
+        const ex = e.position.x, ez = e.position.z;
         if (e.userData.type === 'elite') {
           removeEliteBars(e);
           eliteAlive = false;
           gainedExp += 14 + wave * 4;
           hp = Math.min(stats.maxHp, hp + 18);
           showWaveBanner('精英击破！');
+          spawnBurst(ex, 1.5, ez, 'elite', 18, 5.2);
+          shake = Math.max(shake, 0.4);
+          tone(330, 0.2, 'triangle', 0.12, 660);
         } else {
           gainedExp += 2 + Math.floor(wave * 0.5);
+          spawnBurst(ex, 0.9, ez, 'kill', 6, 3.0);
+          tone(440, 0.07, 'triangle', 0.07, 660);
         }
+        disposeEnemy(e);
         enemies.splice(i, 1);
         totalKills++;
         waveKills++;
@@ -1409,7 +1668,7 @@ function animate() {
     }
 
     if (gainedExp > 0) {
-      exp += gainedExp;
+      exp += Math.round(gainedExp * stats.expMul);
       checkLevelUp();
     }
 
@@ -1419,7 +1678,7 @@ function animate() {
       return;
     }
 
-    if (!paused && waveKills >= waveTarget) {
+    if (waveKills >= waveTarget) {
       if (wave >= maxWave) {
         finishLevel(true);
         return;
@@ -1429,8 +1688,9 @@ function animate() {
     }
   }
 
+  /* 冷却按钮 UI */
   if (attackCooldown > 0) {
-    const ratio = Math.min(1, attackCooldown / cdMax);
+    const ratio = Math.min(1, attackCooldown / Math.max(0.01, cdMax));
     cdEl.style.background = `conic-gradient(rgba(0,0,0,.78) ${ratio * 360}deg, transparent 0deg)`;
     atkWord.textContent = '冷却';
     atkNum.textContent = attackCooldown.toFixed(1) + 's';
@@ -1441,6 +1701,14 @@ function animate() {
     atkNum.textContent = '';
     atkBtn.style.background = 'rgba(255,82,82,.85)';
   }
+
+  /* 受伤红闪与低血量暗角 */
+  if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 4);
+  let vig = hurtFlash * 0.85;
+  if (hp / stats.maxHp < 0.35) {
+    vig = Math.max(vig, 0.25 + Math.abs(Math.sin(idleT * 5)) * 0.28);
+  }
+  vignette.style.opacity = vig.toFixed(2);
 
   if (!paused) {
     if (swing > 0) {
@@ -1457,12 +1725,25 @@ function animate() {
 
     cape.rotation.x = 0.18 + Math.sin(idleT * 4) * 0.06;
 
+    /* 相机跟随 + 震动 */
     const dist = camDist();
     const k = 1 - Math.exp(-18 * dt);
     camera.position.x += (player.position.x - camera.position.x) * k;
     camera.position.y = 7.5;
     camera.position.z += (player.position.z + dist - camera.position.z) * k;
     camera.lookAt(player.position.x, 0.95, player.position.z);
+
+    if (shake > 0.001) {
+      shake = Math.max(0, shake - dt * 3.2);
+      camera.position.x += (Math.random() - 0.5) * shake;
+      camera.position.y += (Math.random() - 0.5) * shake * 0.6;
+      camera.position.z += (Math.random() - 0.5) * shake;
+    }
+
+    /* 阴影跟随玩家 */
+    dir.position.set(player.position.x + 10, 18, player.position.z + 8);
+    dir.target.position.set(player.position.x, 0, player.position.z);
+    dir.target.updateMatrixWorld();
   }
 
   let eliteState = '未现';
@@ -1482,6 +1763,7 @@ function animate() {
 /* ---------- 启动 ---------- */
 addEventListener('resize', applyLayout);
 updateOrientLabel();
+updateMuteBtn();
 applyLayout();
 updateUI();
 animate();
