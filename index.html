@@ -4,56 +4,372 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
-<title>游戏馆 · v1.0.0</title>
+<meta name="description" content="游戏馆：收录可玩小游戏，手机横竖屏即点即玩，进度保存在本机。">
+<title>游戏馆 · v1.3.0</title>
 <style>
 :root{
-  --bg:#0b1016;--panel:#121c26;--panel2:#182634;
-  --line:rgba(255,255,255,.12);--text:#eaf6ff;--muted:#8fa6b8;
-  --cyan:#4fc3f7;--gold:#ffd54f;
+  --bg:#0a0f15;
+  --panel:#111a24;
+  --panel2:#17232f;
+  --line:rgba(255,255,255,.10);
+  --line2:rgba(255,255,255,.16);
+  --text:#eaf6ff;
+  --muted:#8fa6b8;
+  --cyan:#4fc3f7;
+  --gold:#ffd54f;
+  --radius:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-body{background:
-  radial-gradient(900px 500px at 70% -10%,rgba(79,195,247,.16),transparent 60%),
-  radial-gradient(700px 400px at 10% 30%,rgba(255,213,79,.08),transparent 60%),
-  var(--bg)}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{
+  background:
+    radial-gradient(1000px 560px at 72% -12%,rgba(79,195,247,.18),transparent 62%),
+    radial-gradient(760px 460px at 8% 34%,rgba(255,213,79,.09),transparent 62%),
+    radial-gradient(900px 520px at 92% 88%,rgba(167,139,250,.10),transparent 62%),
+    var(--bg);
+  overflow-x:hidden;
+}
+/* 全局网格纹理 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+}
+main,footer{position:relative;z-index:1}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
-header{position:sticky;top:0;z-index:20;background:rgba(11,16,22,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:56px;gap:10px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:1px;color:var(--cyan);font-size:18px;white-space:nowrap}
-.logo i{width:12px;height:12px;border-radius:3px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transform:rotate(45deg);display:inline-block}
-.navRight{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
-.navRight small{color:var(--muted);font-size:11px}
-.ver{font-size:11px;color:var(--gold);font-weight:700}
-.hero{padding:40px 0 22px}
-.hero h1{margin:0 0 10px;font-size:clamp(28px,6vw,42px);line-height:1.15}
-.hero h1 span{color:var(--cyan);text-shadow:0 0 22px rgba(79,195,247,.45)}
-.hero p{margin:0;color:var(--muted);line-height:1.7;max-width:620px}
-.sec-head{display:flex;align-items:end;justify-content:space-between;margin:26px 0 14px}
-.sec-head h2{margin:0;font-size:21px}
-.sec-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:30px}
-.card{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
-.card:hover{transform:translateY(-3px);border-color:rgba(79,195,247,.55);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.card:active{transform:scale(.98)}
-.cover{height:120px;display:flex;align-items:center;justify-content:center;font-size:44px;background:radial-gradient(circle at 30% 20%,rgba(79,195,247,.35),transparent 55%),linear-gradient(135deg,#203847,#101a24);border-bottom:1px solid var(--line);position:relative}
-.cover .badge{position:absolute;right:10px;top:10px;font-size:11px;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.55);color:var(--gold);border:1px solid rgba(255,213,79,.35)}
-.body{padding:14px}
-.body h3{margin:0 0 6px;font-size:17px}
-.desc{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.55;min-height:40px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(79,195,247,.12);color:#9bdcff;border:1px solid rgba(79,195,247,.22)}
-.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-.play{color:var(--cyan);font-weight:700}
-footer{border-top:1px solid var(--line);padding:18px 0 34px;color:var(--muted);font-size:12px;line-height:1.8;text-align:center}
+
+/* ===== 顶部导航 ===== */
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(10,15,21,.78);
+  backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  border-bottom:1px solid var(--line);
+}
+header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(79,195,247,.55),transparent);
+  opacity:.8;
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:58px;gap:10px}
+.logo{
+  display:flex;align-items:center;gap:9px;
+  font-weight:900;letter-spacing:1.2px;font-size:18px;white-space:nowrap;
+  background:linear-gradient(120deg,#4fc3f7,#8be9fd 55%,#ffd54f);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.logo i{
+  width:12px;height:12px;border-radius:3px;flex-shrink:0;
+  background:linear-gradient(135deg,#4fc3f7,#8be9fd);
+  box-shadow:0 0 16px rgba(79,195,247,.9);
+  transform:rotate(45deg);
+}
+.navRight{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.navRight small{color:var(--muted);font-size:11px;letter-spacing:.3px}
+.ver{
+  font-size:11px;font-weight:800;letter-spacing:.4px;
+  padding:2px 9px;border-radius:999px;margin-top:2px;
+  color:var(--gold);
+  background:rgba(255,213,79,.10);
+  border:1px solid rgba(255,213,79,.32);
+}
+
+/* ===== Hero ===== */
+.hero{padding:46px 0 26px;position:relative}
+.hero h1{
+  margin:0 0 12px;font-size:clamp(30px,6.4vw,46px);line-height:1.12;
+  font-weight:900;letter-spacing:-.5px;
+}
+.hero h1 span{
+  background:linear-gradient(115deg,#4fc3f7 0%,#8be9fd 42%,#ffd54f 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(79,195,247,.35));
+}
+.hero p{margin:0;color:var(--muted);line-height:1.75;max-width:620px;font-size:15px}
+
+/* ===== 区块标题 ===== */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin:30px 0 16px;gap:12px}
+.sec-head h2{
+  margin:0;font-size:21px;font-weight:800;letter-spacing:.2px;
+  display:flex;align-items:center;gap:10px;
+}
+.sec-head h2::before{
+  content:"";width:3px;height:19px;border-radius:2px;
+  background:linear-gradient(180deg,#4fc3f7,rgba(79,195,247,.15));
+  box-shadow:0 0 12px rgba(79,195,247,.7);
+}
+.sec-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+
+/* ===== 工具栏 ===== */
+.toolbar{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
+.search{position:relative}
+.search input{
+  width:100%;height:46px;border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.045);
+  color:var(--text);padding:0 46px;
+  font-size:15px;outline:none;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+  -webkit-appearance:none;appearance:none;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(79,195,247,.55);
+  box-shadow:0 0 0 3px rgba(79,195,247,.14),0 0 22px -6px rgba(79,195,247,.5);
+}
+.search input::-webkit-search-cancel-button{display:none}
+.search .icon{
+  position:absolute;left:15px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;
+  transition:color .18s;
+}
+.search input:focus ~ .icon{color:var(--cyan)}
+.search .clear{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  width:30px;height:30px;border:none;border-radius:9px;
+  background:rgba(255,255,255,.09);color:var(--muted);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,color .15s;
+}
+.search .clear:hover{background:rgba(255,255,255,.16);color:var(--text)}
+.search .clear[hidden]{display:none}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;
+  cursor:pointer;font-family:inherit;
+  background:rgba(255,255,255,.05);
+  color:var(--muted);
+  border:1px solid var(--line);
+  transition:background .16s,color .16s,border-color .16s,box-shadow .16s;
+  user-select:none;
+}
+.chip:hover{color:var(--text);border-color:rgba(79,195,247,.4);background:rgba(255,255,255,.08)}
+.chip.active{
+  background:linear-gradient(180deg,rgba(79,195,247,.26),rgba(79,195,247,.14));
+  color:#c8ecff;border-color:rgba(79,195,247,.6);
+  box-shadow:0 0 18px -6px rgba(79,195,247,.75);
+}
+
+/* ===== 卡片网格 ===== */
+.grid{
+  display:grid;gap:16px;padding-bottom:34px;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+}
+.card{
+  position:relative;display:flex;flex-direction:column;
+  border-radius:var(--radius);overflow:hidden;
+  cursor:pointer;user-select:none;touch-action:manipulation;
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.045),transparent 42%),
+    linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(0,0,0,.28);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),
+             border-color .2s,box-shadow .2s;
+}
+.card.enter{
+  animation:cardIn .55s cubic-bezier(.22,1,.36,1) backwards;
+  animation-delay:calc(var(--i,0) * 55ms);
+}
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(var(--accent,79,195,247),.6);
+  box-shadow:
+    0 16px 38px rgba(0,0,0,.45),
+    0 0 0 1px rgba(var(--accent,79,195,247),.18),
+    0 0 34px -10px rgba(var(--accent,79,195,247),.75);
+}
+.card:active{transform:translateY(-1px) scale(.985)}
+.card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* hover 光泽扫过 */
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 32%,rgba(255,255,255,.09) 46%,transparent 60%);
+  transform:translateX(-120%);
+  transition:transform .75s cubic-bezier(.22,1,.36,1);
+}
+.card:hover::after{transform:translateX(120%)}
+
+/* ===== 封面 ===== */
+.cover{
+  position:relative;height:132px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 46%,rgba(var(--accent,79,195,247),.30),transparent 64%),
+    linear-gradient(135deg,#1b2f3f 0%,#0d1721 100%);
+}
+.cover::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:20px 20px;
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 26%,transparent 86%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 26%,transparent 86%);
+}
+.cover::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+  background:linear-gradient(180deg,transparent,rgba(10,15,21,.55));
+  pointer-events:none;
+}
+.cover .icon{
+  position:relative;z-index:1;font-size:48px;line-height:1;
+  filter:drop-shadow(0 0 20px rgba(var(--accent,79,195,247),.65));
+  transition:transform .28s cubic-bezier(.22,1,.36,1),filter .28s;
+}
+.card:hover .cover .icon{
+  transform:scale(1.14) translateY(-2px);
+  filter:drop-shadow(0 0 30px rgba(var(--accent,79,195,247),.95));
+}
+.cover .badge{
+  position:absolute;right:10px;top:10px;z-index:2;
+  font-size:10px;font-weight:800;letter-spacing:.5px;
+  padding:3px 8px;border-radius:999px;
+  background:rgba(10,15,21,.72);
+  color:var(--gold);
+  border:1px solid rgba(255,213,79,.38);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+
+/* ===== 卡片正文 ===== */
+.body{padding:15px 15px 14px;flex:1;display:flex;flex-direction:column}
+.body h3{
+  margin:0 0 7px;font-size:17px;font-weight:800;letter-spacing:.1px;
+  transition:color .18s;
+}
+.card:hover .body h3{color:#bfe9ff}
+.desc{
+  margin:0 0 11px;color:var(--muted);font-size:13px;
+  line-height:1.6;min-height:41px;
+}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{
+  font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:rgba(79,195,247,.11);
+  color:#9bdcff;
+  border:1px solid rgba(79,195,247,.22);
+}
+.meta{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;color:var(--muted);margin-top:auto;
+  padding-top:10px;border-top:1px solid rgba(255,255,255,.06);
+}
+.play{
+  color:var(--cyan);font-weight:800;
+  display:inline-flex;align-items:center;gap:4px;
+  transition:gap .18s,text-shadow .18s;
+}
+.card:hover .play{gap:7px;text-shadow:0 0 14px rgba(79,195,247,.8)}
+
+/* ===== 空状态 ===== */
+.empty{padding:54px 0 66px;text-align:center;color:var(--muted)}
+.empty[hidden]{display:none}
+.empty .emptyIcon{font-size:42px;margin-bottom:12px;opacity:.85}
+.empty p{margin:0 0 18px;font-size:14px}
+
+/* ===== 按钮 ===== */
+.pbtn{
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:10px;padding:8px 14px;
+  font-size:13px;font-weight:700;font-family:inherit;
+  color:#eaf6ff;cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));
+  transition:background .16s,border-color .16s,transform .1s,box-shadow .16s;
+}
+.pbtn:hover{
+  border-color:rgba(79,195,247,.55);
+  background:linear-gradient(180deg,rgba(79,195,247,.28),rgba(79,195,247,.13));
+  box-shadow:0 0 20px -8px rgba(79,195,247,.9);
+}
+.pbtn:active{transform:scale(.96)}
+
+/* ===== 页脚 ===== */
+footer{
+  border-top:1px solid var(--line);
+  padding:20px 0 38px;color:var(--muted);
+  font-size:12px;line-height:1.9;text-align:center;
+}
+
+/* ===== 播放器 ===== */
 #player{position:fixed;inset:0;z-index:99;background:#000;display:none;flex-direction:column}
 #player.show{display:flex}
-#playerBar{height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#0b1016;border-bottom:1px solid var(--line);flex-shrink:0}
-#playerBar .title{font-weight:700;font-size:15px;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playerBar{
+  height:50px;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:0 12px;flex-shrink:0;
+  background:rgba(10,15,21,.92);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+#playerBar .title{
+  font-weight:800;font-size:15px;color:var(--cyan);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-shadow:0 0 18px rgba(79,195,247,.45);
+}
 #playerBar .actions{display:flex;gap:8px;flex-shrink:0}
-.pbtn{border:none;border-radius:10px;padding:8px 12px;font-size:13px;color:#fff;background:rgba(255,255,255,.12);cursor:pointer;touch-action:manipulation}
-.pbtn:active{transform:scale(.96)}
-#frame{flex:1;width:100%;border:0;background:#000}
+.frameWrap{position:relative;flex:1;display:flex;min-height:0}
+#frame{flex:1;width:100%;height:100%;border:0;background:#000}
+.loading{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:#000;color:var(--muted);font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+#player.loading .loading{opacity:1;pointer-events:auto}
+.spinner{
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid rgba(255,255,255,.18);
+  border-top-color:var(--cyan);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{
+  background:rgba(79,195,247,.26);
+  border-radius:99px;border:2px solid transparent;background-clip:padding-box;
+}
+::-webkit-scrollbar-thumb:hover{
+  background:rgba(79,195,247,.48);
+  background-clip:padding-box;
+}
+
+/* ===== 移动端 ===== */
+@media (max-width:560px){
+  .hero{padding:30px 0 18px}
+  .hero p{font-size:14px}
+  .navRight small{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:11px}
+  .cover{height:104px}
+  .cover .icon{font-size:38px}
+  .body{padding:12px}
+  .body h3{font-size:15px}
+  .desc{font-size:12px;min-height:36px;line-height:1.5}
+  .meta{font-size:11px}
+}
+
+/* ===== 减少动效 ===== */
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  .card:hover{transform:none}
+  .card::after{display:none}
+}
 </style>
 </head>
 <body>
@@ -61,7 +377,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;color:var(--muted);f
   <div class="wrap nav">
     <div class="logo"><i></i> 游戏馆</div>
     <div class="navRight">
-      <small>长期更新 · 手机可玩 · 站点 v1.0.0</small>
+      <small>长期更新 · 手机可玩</small>
       <span class="ver" id="siteVer"></span>
     </div>
   </div>
@@ -79,7 +395,28 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;color:var(--muted);f
       <p id="gameCount"></p>
     </div>
   </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="搜索游戏名、标签或描述…" autocomplete="off" aria-label="搜索游戏">
+      <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+      </svg>
+      <button class="clear" id="clearSearch" type="button" aria-label="清除搜索" hidden>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
   <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <div class="emptyIcon">🎮</div>
+    <p>没有找到匹配的游戏</p>
+    <button class="pbtn" id="resetFilter" type="button">清除筛选</button>
+  </div>
 </main>
 
 <footer class="wrap" id="footer"></footer>
@@ -88,24 +425,36 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;color:var(--muted);f
   <div id="playerBar">
     <div class="title" id="playerTitle"></div>
     <div class="actions">
-      <button class="pbtn" id="btnFull">全屏</button>
-      <button class="pbtn" id="btnBack">返回游戏库</button>
+      <button class="pbtn" id="btnFull" type="button">全屏</button>
+      <button class="pbtn" id="btnBack" type="button">返回游戏库</button>
     </div>
   </div>
-  <iframe id="frame" allowfullscreen allow="fullscreen; accelerometer; gyroscope; autoplay"></iframe>
+  <div class="frameWrap">
+    <iframe id="frame" allowfullscreen allow="fullscreen; accelerometer; gyroscope; autoplay"></iframe>
+    <div class="loading"><span class="spinner"></span>加载中…</div>
+  </div>
 </div>
 
 <script>
 /* ===== 版本配置：以后更新改这里 ===== */
-const SITE_VERSION = 'v1.0.0';
+const SITE_VERSION = 'v1.3.0';
 const SITE_UPDATED = '2026-12-26';
+
+/* 每张卡片的强调色（RGB 三元组），循环使用，让列表更有层次 */
+const ACCENTS = [
+  '79,195,247',   // 青
+  '167,139,250',  // 紫
+  '244,114,182',  // 粉
+  '251,191,36',   // 金
+  '52,211,153',   // 绿
+  '251,146,60'    // 橙
+];
 
 /* ===== 游戏清单：加新游戏在这里加一项 ===== */
 const GAMES = [
   {
     id: 'dungeon',
     name: '深渊守卫',
-version: 'v1.1.0',
     version: 'v1.1.0',
     desc: '3D 动作肉鸽：扇形攻击、武器切换、波次关卡、精英怪与升级三选一。',
     icon: '⚔️',
@@ -121,8 +470,25 @@ const playerTitle = document.getElementById('playerTitle');
 const gameCount = document.getElementById('gameCount');
 const siteVer = document.getElementById('siteVer');
 const footer = document.getElementById('footer');
+const filters = document.getElementById('filters');
+const searchInput = document.getElementById('searchInput');
+const clearSearch = document.getElementById('clearSearch');
+const empty = document.getElementById('empty');
+const resetFilter = document.getElementById('resetFilter');
+const btnBack = document.getElementById('btnBack');
+const btnFull = document.getElementById('btnFull');
 
 siteVer.textContent = '站点 ' + SITE_VERSION;
+
+let activeTag = '全部';
+let keyword = '';
+let hasAnimated = false;
+
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+  ));
+}
 
 function loadStats(){
   try { return JSON.parse(localStorage.getItem('site_stats') || '{}'); }
@@ -139,66 +505,197 @@ function bumpPlay(id){
   saveStats(s);
 }
 
-function renderGames(){
-  const stats = loadStats();
-  grid.innerHTML = '';
-  gameCount.textContent = `共 ${GAMES.length} 款 · 持续更新`;
-  GAMES.forEach(g => {
-    const s = stats[g.id] || { plays: 0 };
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="cover">
-        <span>${g.icon || '🎮'}</span>
-        <span class="badge">${g.version || 'v1.0.0'}</span>
-      </div>
-      <div class="body">
-        <h3>${g.name} <span style="font-size:12px;color:#ffd54f">${g.version || ''}</span></h3>
-        <p class="desc">${g.desc || ''}</p>
-        <div class="tags">${(g.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
-        <div class="meta">
-          <span>已玩 ${s.plays} 次</span>
-          <span class="play">开始 ▸</span>
-        </div>
-      </div>`;
-    card.addEventListener('click', () => openGame(g));
-    grid.appendChild(card);
+function getTags(){
+  const tags = ['全部'];
+  GAMES.forEach(g => (g.tags || []).forEach(t => { if (!tags.includes(t)) tags.push(t); }));
+  return tags;
+}
+
+function buildFilters(){
+  filters.innerHTML = getTags().map(t =>
+    `<button class="chip${t === activeTag ? ' active' : ''}" type="button" data-tag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+  ).join('');
+}
+
+function getFiltered(){
+  const k = keyword.trim().toLowerCase();
+  return GAMES.filter(g => {
+    const tagOk = activeTag === '全部' || (g.tags || []).includes(activeTag);
+    const kwOk = !k || [g.name, g.desc, ...(g.tags || [])].join(' ').toLowerCase().includes(k);
+    return tagOk && kwOk;
   });
 }
 
-function openGame(g){
-  bumpPlay(g.id);
-  playerTitle.textContent = `${g.name} · ${g.version || 'v1.0.0'}`;
-  // 关键：加 ?v=版本号，更新版本后强制刷新旧缓存
-  frame.src = g.path + '?v=' + (g.version || '1');
- encodeURIComponent(g.version || '1');
-  player.classList.add('show');
-  document.body.style.overflow = 'hidden';
-  renderGames();
+function renderGames(){
+  const stats = loadStats();
+  const list = getFiltered();
+  const totalPlays = Object.values(stats).reduce((a, b) => a + (b.plays || 0), 0);
+
+  gameCount.textContent = list.length === GAMES.length
+    ? `共 ${GAMES.length} 款 · 累计游玩 ${totalPlays} 次`
+    : `显示 ${list.length} / ${GAMES.length} 款`;
+
+  if (!list.length){
+    grid.innerHTML = '';
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+
+  const animate = !hasAnimated;
+  hasAnimated = true;
+
+  grid.innerHTML = list.map((g, i) => {
+    const s = stats[g.id] || { plays: 0 };
+    const accent = ACCENTS[i % ACCENTS.length];
+    return `
+      <article class="card${animate ? ' enter' : ''}" data-id="${escapeHtml(g.id)}"
+               role="button" tabindex="0" aria-label="打开 ${escapeHtml(g.name)}"
+               style="--i:${i};--accent:${accent}">
+        <div class="cover">
+          <span class="icon">${escapeHtml(g.icon || '🎮')}</span>
+          <span class="badge">${escapeHtml(g.version || 'v1.0.0')}</span>
+        </div>
+        <div class="body">
+          <h3>${escapeHtml(g.name)}</h3>
+          <p class="desc">${escapeHtml(g.desc || '')}</p>
+          <div class="tags">${(g.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+          <div class="meta">
+            <span class="plays">已玩 ${s.plays} 次</span>
+            <span class="play">开始 ▸</span>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
 }
 
-function closeGame(){
+function cssEscape(v){
+  if (window.CSS && CSS.escape) return CSS.escape(v);
+  return String(v).replace(/["\\]/g, '\\$&');
+}
+
+function updateCardPlays(id){
+  const s = loadStats()[id] || { plays: 0 };
+  const el = grid.querySelector(`.card[data-id="${cssEscape(id)}"] .plays`);
+  if (el) el.textContent = `已玩 ${s.plays} 次`;
+}
+
+function openGame(id, push = true){
+  const g = GAMES.find(x => x.id === id);
+  if (!g) return;
+
+  bumpPlay(id);
+  updateCardPlays(id);
+
+  playerTitle.textContent = `${g.name} · ${g.version || 'v1.0.0'}`;
+  const ver = encodeURIComponent(String(g.version || '1').replace(/^v/i, ''));
+  const sep = g.path.includes('?') ? '&' : '?';
+  frame.src = g.path + sep + 'v=' + ver;
+
+  player.classList.add('show');
+  player.classList.add('loading');
+  document.body.style.overflow = 'hidden';
+
+  if (push){
+    try { history.pushState({ game: id }, '', '#play=' + encodeURIComponent(id)); } catch(e){}
+  }
+}
+
+function closeGame(fromPopstate = false){
+  if (!player.classList.contains('show')) return;
   player.classList.remove('show');
+  player.classList.remove('loading');
   frame.src = 'about:blank';
   document.body.style.overflow = '';
+
+  if (!fromPopstate){
+    if (history.state && history.state.game){
+      try { history.back(); } catch(e){}
+    } else if (location.hash.startsWith('#play=')){
+      try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    }
+  }
 }
 
-document.getElementById('btnBack').addEventListener('click', closeGame);
-document.getElementById('btnFull').addEventListener('click', () => {
-  const el = frame;
-  if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
-  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+/* ===== 事件 ===== */
+grid.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (card) openGame(card.dataset.id);
+});
+grid.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault();
+  openGame(card.dataset.id);
 });
 
-window.addEventListener('popstate', () => {
-  if (player.classList.contains('show')) closeGame();
+filters.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  activeTag = chip.dataset.tag;
+  buildFilters();
+  renderGames();
 });
 
+searchInput.addEventListener('input', () => {
+  keyword = searchInput.value;
+  clearSearch.hidden = !keyword;
+  renderGames();
+});
+clearSearch.addEventListener('click', () => {
+  searchInput.value = '';
+  keyword = '';
+  clearSearch.hidden = true;
+  searchInput.focus();
+  renderGames();
+});
+
+resetFilter.addEventListener('click', () => {
+  activeTag = '全部';
+  keyword = '';
+  searchInput.value = '';
+  clearSearch.hidden = true;
+  buildFilters();
+  renderGames();
+});
+
+btnBack.addEventListener('click', () => closeGame());
+
+btnFull.addEventListener('click', () => {
+  if (document.fullscreenElement){
+    document.exitFullscreen && document.exitFullscreen();
+    return;
+  }
+  const p = frame.requestFullscreen && frame.requestFullscreen();
+  if (p && p.catch) p.catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => {
+  btnFull.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+});
+
+frame.addEventListener('load', () => player.classList.remove('loading'));
+
+window.addEventListener('popstate', () => closeGame(true));
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && player.classList.contains('show')) closeGame();
+});
+
+/* ===== 初始化 ===== */
 footer.innerHTML =
   `游戏馆 · 站点版本 ${SITE_VERSION} · 更新于 ${SITE_UPDATED}<br>` +
-  `游戏版本号会显示在卡片右上角；更新游戏后记得同步修改版本号。`;
+  `游戏版本号显示在卡片右上角；更新游戏后请同步修改版本号，可强制刷新旧缓存。`;
 
+buildFilters();
 renderGames();
+
+/* 刷新后如果 URL 带 #play=xxx，自动恢复游戏 */
+(function initFromHash(){
+  const m = location.hash.match(/^#play=(.+)$/);
+  if (!m) return;
+  const id = decodeURIComponent(m[1]);
+  if (GAMES.some(g => g.id === id)) openGame(id, false);
+})();
 </script>
 </body>
 </html>
