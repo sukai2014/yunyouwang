@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.3.0</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.3.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -42,14 +42,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 .upIcon{font-size:24px;line-height:1.1}
 .upCard h3{margin:6px 0 5px;font-size:14px;color:#4fc3f7}
 .upCard p{margin:0;font-size:11px;line-height:1.4;opacity:.92}
-.overlayScreen{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(16,32,45,.72),rgba(5,10,16,.95));backdrop-filter:blur(2px);padding:16px;text-align:center;overflow-y:auto}
+.overlayScreen{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:flex-start;background:radial-gradient(circle at 50% 40%,rgba(16,32,45,.72),rgba(5,10,16,.95));backdrop-filter:blur(2px);padding:16px;text-align:center;overflow-y:auto}
+/* 用伪元素吃掉多余空间来居中：内容比屏幕高时（横屏手机）不会把顶部标题顶出屏幕外 */
+.overlayScreen::before,.overlayScreen::after{content:'';display:block;flex:0 0 0;width:0;overflow:hidden}
+.overlayScreen::before{margin-top:auto}
+.overlayScreen::after{margin-bottom:auto}
 .overlayScreen.show{display:flex}
 .overlayScreen h2{margin:0 0 14px;font-size:24px;color:#4fc3f7;text-shadow:0 0 12px rgba(0,229,255,.5),0 2px 0 #000}
 .bigBtn{padding:14px 46px;font-size:20px;font-weight:bold;color:#0b1016;background:linear-gradient(180deg,#6fe0ff,#2aa7d6);border:none;border-radius:30px;box-shadow:0 0 22px rgba(79,195,247,.65),0 4px 0 #146c8f;touch-action:none;cursor:pointer;transition:transform .1s;margin:6px}
 .bigBtn:active{transform:scale(.95) translateY(2px)}
 .secBtn{padding:11px 28px;font-size:16px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:24px;touch-action:none;margin:6px}
 .secBtn:active{transform:scale(.96)}
-#startScreen{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,rgba(16,32,45,.68),rgba(5,10,16,.94));backdrop-filter:blur(2px);padding:16px;text-align:center}
+.overlayScreen [hidden]{display:none!important}
+#startScreen{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:radial-gradient(circle at 50% 42%,rgba(16,32,45,.68),rgba(5,10,16,.94));backdrop-filter:blur(2px);padding:16px;text-align:center}
+#startScreen::before,#startScreen::after{content:'';display:block;flex:0 0 0;width:0;overflow:hidden}
+#startScreen::before{margin-top:auto}
+#startScreen::after{margin-bottom:auto}
 #startScreen.hide{display:none}
 #startTitle{font-size:34px;font-weight:900;letter-spacing:3px;color:#4fc3f7;text-shadow:0 0 18px rgba(0,229,255,.6),0 2px 0 #000;margin-bottom:6px}
 #startSub{font-size:14px;color:#ffd54f;margin-bottom:14px;letter-spacing:1px}
@@ -84,8 +92,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 #touchJoyEdit:after{content:'';position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(79,195,247,.85)}
 #touchAtkEdit{width:92px;height:92px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,82,82,.85);color:#fff;font-size:18px;font-weight:bold}
 #touchWpnEdit{width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,193,7,.9);color:#222;font-size:15px;font-weight:bold}
-#touchSizeRow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.45);font-size:13px;z-index:6}
-#touchSize{width:150px;accent-color:#4fc3f7}
+#touchSizeRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.45);font-size:13px;z-index:6;max-width:440px}
+#touchSizePick{display:flex;gap:6px;flex-wrap:wrap}
+.sizeChip{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#cfe9f7;font-size:12px;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.sizeChip.sel{background:rgba(79,195,247,.28);border-color:rgba(79,195,247,.7);color:#fff}
+.touchDrag.sel{outline:3px dashed rgba(79,195,247,.9);outline-offset:3px}
+#touchSize{width:150px;accent-color:#4fc3f7;touch-action:none;height:28px}
 #touchLayoutActions{z-index:6}
 #loadoutScreen{z-index:50}
 #loadoutList{display:grid;grid-template-columns:repeat(2,minmax(145px,210px));gap:10px;width:100%;max-width:430px;margin-bottom:10px}
@@ -102,7 +114,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   #hpBar,#expBar{width:140px}
   #joy{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:108px;height:108px}
   #atk{right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:84px;height:84px}
-  #wpn{right:max(110px,calc(env(safe-area-inset-right) + 92px));bottom:max(30px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:14px}
+#wpn{right:max(110px,calc(env(safe-area-inset-right) + 92px));bottom:max(30px,env(safe-area-inset-bottom));width:60px;height:60px;font-size:14px}
   #orient{top:54px}
   #pauseBtn{right:10px;top:10px}
   #muteBtn{right:68px;top:10px}
@@ -114,8 +126,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   #joy{width:100px;height:100px;bottom:12px}
   #atk{width:78px;height:78px;bottom:16px}
   #wpn{width:56px;height:56px;bottom:24px}
-  #startTitle{font-size:28px}
-  #startTips{margin-bottom:10px;line-height:1.55}
+  #startTips{margin-bottom:8px;line-height:1.45;padding:8px 10px;font-size:11px}
+  #startTitle{font-size:24px;letter-spacing:2px;margin-bottom:2px}
+  #startSub{font-size:12px;margin-bottom:4px}
+  #startScreen .bigBtn{padding:10px 30px;font-size:17px}
+  #startScreen .secBtn{padding:7px 16px;font-size:12px}
+  #startScreen{gap:4px;padding:12px 16px}
+}
+/* 横屏小屏：说明分两栏，四个按钮一屏放得下，不用上下滑 */
+@media(max-height:430px) and (orientation:landscape){
+  #startTips{column-count:2;column-gap:16px;text-align:left;max-width:620px;font-size:10.5px;line-height:1.42}
+#deviceBadge{font-size:10.5px}
+  /* 结算页四个按钮，横屏把数据分两栏、按钮压紧才能一屏放下 */
+  #resultScreen{padding:12px 16px}
+  #resultScreen h2{font-size:20px;margin-bottom:8px}
+  #resStats{column-count:2;column-gap:26px;text-align:left;font-size:12px;line-height:1.55;padding:8px 18px;margin-bottom:4px}
+  #resultScreen .bigBtn{padding:9px 34px;font-size:16px;margin:4px}
+  #resultScreen .secBtn{padding:7px 20px;font-size:13px;margin:4px}
 }
 </style>
 </head>
@@ -140,8 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   <button id="wpn">剑</button>
   <button id="muteBtn">🔊</button>
   <button id="pauseBtn">暂停</button>
-
-  <button id="orient">方向: 自动</button>
+<button id="orient">方向: 自动</button>
   <div id="orientMenu">
     <button data-m="auto">自动</button>
     <button data-m="landscape">横屏</button>
@@ -150,7 +176,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.3.0</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.3.4</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在当前装备的两把武器间切换</div>
@@ -167,14 +193,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.3.0</h2>
+    <h2>选择关卡 · v1.3.4</h2>
     <div id="levelGrid"></div>
-    <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
+<button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="btnSelectBack" class="secBtn">返回主页</button>
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.3.0</h2>
+    <h2>游戏暂停 · v1.3.4</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <button id="btnResume" class="bigBtn">继续游戏</button>
     <button id="pauseKeysBtn" class="secBtn">自定义键位</button>
@@ -193,23 +219,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
       <button id="resetKeysBtn" class="secBtn">恢复默认</button>
       <button id="closeKeysBtn" class="bigBtn">完成</button>
     </div>
-  </div>
+</div>
 
   <div id="touchLayoutScreen" class="overlayScreen">
     <h2>触屏键位布局</h2>
-    <p id="touchEditHint">按住并拖动三个控件到顺手的位置。修改会自动保存；暂停、静音和方向按钮保持固定，防止误触设置。</p>
+    <p id="touchEditHint">拖动三个控件放到顺手的位置；先点“摇杆 / 攻击 / 切换”选中一个，再用滑杆单独调它的大小（另外两个不受影响）。修改会自动保存；暂停、静音和方向按钮保持固定，防止误触设置。</p>
     <div id="touchJoyEdit" class="touchDrag" data-control="joy"></div>
     <button id="touchAtkEdit" class="touchDrag" data-control="atk">攻击</button>
     <button id="touchWpnEdit" class="touchDrag" data-control="wpn">武器</button>
     <div id="touchSizeRow">
       <span>控件大小</span>
+      <div id="touchSizePick">
+        <button class="sizeChip" type="button" data-control="joy">摇杆</button>
+        <button class="sizeChip" type="button" data-control="atk">攻击</button>
+        <button class="sizeChip" type="button" data-control="wpn">切换</button>
+      </div>
       <input id="touchSize" type="range" min="80" max="130" step="5" value="100">
-<span id="touchSizeValue">100%</span>
+      <span id="touchSizeValue">100%</span>
     </div>
     <div id="touchLayoutActions">
       <button id="resetTouchBtn" class="secBtn">恢复默认</button>
       <button id="closeTouchBtn" class="bigBtn">完成</button>
-    </div>
+</div>
   </div>
 
   <div id="loadoutScreen" class="overlayScreen">
@@ -223,6 +254,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   <div id="resultScreen" class="overlayScreen" style="z-index:23">
     <h2 id="resTitle">关卡通关！</h2>
     <div id="resStats"></div>
+    <button id="btnNextRes" class="bigBtn" hidden>下一关</button>
     <button id="btnReplayRes" class="bigBtn">重玩</button>
     <button id="resultLoadoutBtn" class="secBtn">武器背包</button>
     <button id="btnExitRes" class="secBtn">退出选关</button>
@@ -240,7 +272,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 function detectMobileDevice() {
   const ua = navigator.userAgent || '';
   const touchPoints = navigator.maxTouchPoints || 0;
-  if (/Android|iPhone|iPod|IEMobile|Windows Phone|Mobile Safari/i.test(ua)) return true;
+if (/Android|iPhone|iPod|IEMobile|Windows Phone|Mobile Safari/i.test(ua)) return true;
   if (/Windows NT/i.test(ua)) return false;
   if (navigator.platform === 'MacIntel' && touchPoints > 1) return true;
   if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
@@ -253,17 +285,54 @@ function detectMobileDevice() {
 }
 const IS_MOBILE_DEVICE = detectMobileDevice();
 const TOUCH_CONTROL_IDS = { joy: 'joy', atk: 'atk', wpn: 'wpn' };
-let touchSettings = { joy: null, atk: null, wpn: null, scale: 1 };
+/* 横屏、竖屏各存一套布局：按比例存位置时，屏幕比例一变按钮就会被拉伸错位 */
+const TOUCH_ORIENTS = ['p', 'l'];
+function emptyTouchLayouts() {
+  return { p: { joy: null, atk: null, wpn: null }, l: { joy: null, atk: null, wpn: null } };
+}
+const clampSize = v => Math.max(0.8, Math.min(1.3, v));
+let touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1 }, layouts: emptyTouchLayouts() };
+function sanitizeTouchPos(p) {
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+  if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return null;
+  return { x: p.x, y: p.y };
+}
 try {
   const saved = JSON.parse(localStorage.getItem('dungeon_touch_layout') || 'null');
   if (saved && typeof saved === 'object') {
-    for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
-      const p = saved[id];
-      if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1) {
-        touchSettings[id] = { x: p.x, y: p.y };
+    let migrated = false;
+    if (saved.layouts && typeof saved.layouts === 'object') {
+      for (const key of TOUCH_ORIENTS) {
+        const src = saved.layouts[key];
+        if (!src || typeof src !== 'object') continue;
+        for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
+          const p = sanitizeTouchPos(src[id]);
+          if (p) touchSettings.layouts[key][id] = p;
+        }
+      }
+    } else {
+      /* 旧存档：只有一套位置，按当前屏幕方向归入对应布局，并立即按新结构回写 */
+      const legacyKey = window.innerWidth >= window.innerHeight ? 'l' : 'p';
+for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
+        const p = sanitizeTouchPos(saved[id]);
+        if (p) touchSettings.layouts[legacyKey][id] = p;
+      }
+      migrated = true;
+    }
+    /* 旧版只有一个统一缩放值，拆成三个控件各自的大小 */
+    if (Number.isFinite(saved.scale)) {
+      const v = clampSize(saved.scale);
+      for (const id of Object.keys(TOUCH_CONTROL_IDS)) touchSettings.sizes[id] = v;
+      migrated = true;
+    }
+    if (saved.sizes && typeof saved.sizes === 'object') {
+      for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
+        if (Number.isFinite(saved.sizes[id])) touchSettings.sizes[id] = clampSize(saved.sizes[id]);
       }
     }
-    if (Number.isFinite(saved.scale)) touchSettings.scale = Math.max(0.8, Math.min(1.3, saved.scale));
+    if (migrated) {
+      try { localStorage.setItem('dungeon_touch_layout', JSON.stringify(touchSettings)); } catch (e) {}
+    }
   }
 } catch (e) {}
 
@@ -271,7 +340,7 @@ try {
 const LEVELS = [
   { id: 1, name: '遗忘入口', waves: 3, sky: 0x0d141c, ground: 0xffffff, ring: 0x4fc3f7 },
   { id: 2, name: '青苔遗迹', waves: 4, sky: 0x0b1916, ground: 0xb4d7bd, ring: 0x69f0ae },
-  { id: 3, name: '幽暗墓道', waves: 5, sky: 0x13101f, ground: 0xc0b4d4, ring: 0xb388ff },
+{ id: 3, name: '幽暗墓道', waves: 5, sky: 0x13101f, ground: 0xc0b4d4, ring: 0xb388ff },
   { id: 4, name: '熔火断层', waves: 6, sky: 0x21100c, ground: 0xd6a28c, ring: 0xff7043 },
   { id: 5, name: '寒冰深渊', waves: 8, sky: 0x0a1924, ground: 0xb8d9ea, ring: 0x80deea },
   { id: 6, name: '风暴祭坛', waves: 8, sky: 0x111827, ground: 0xc4c9e8, ring: 0x82b1ff },
@@ -317,7 +386,7 @@ function initAudio() {
   if (!actx) {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      actx = new AC();
+actx = new AC();
       masterGain = actx.createGain();
       masterGain.gain.value = muted ? 0 : 0.85;
       const comp = actx.createDynamicsCompressor();
@@ -349,7 +418,7 @@ comp.connect(actx.destination);
       delayNode.connect(delayLp);
       delayLp.connect(delayFb);
       delayFb.connect(delayNode);
-      delayNode.connect(delayWet);
+delayNode.connect(delayWet);
       delayWet.connect(sfxBus);
 
       noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
@@ -376,7 +445,7 @@ function playOsc(cfg) {
   const g = actx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(Math.max(10, freq), t0);
-  if (endFreq != null) o.frequency.exponentialRampToValueAtTime(Math.max(10, endFreq), t0 + dur);
+if (endFreq != null) o.frequency.exponentialRampToValueAtTime(Math.max(10, endFreq), t0 + dur);
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + Math.min(attack, dur * 0.5));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -399,7 +468,7 @@ function playNoise(cfg) {
   f.Q.value = q;
   f.frequency.setValueAtTime(Math.max(20, f1), t0);
   if (f2 != null && f2 !== f1) f.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
-  const g = actx.createGain();
+const g = actx.createGain();
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.linearRampToValueAtTime(vol, t0 + Math.min(attack, dur * 0.4));
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
@@ -423,7 +492,7 @@ function sfxSwordSwing() {
   playOsc({ freq: 520, endFreq: 170, dur: 0.12, type: 'triangle', vol: 0.045 });
 }
 function sfxHammerSwing() {
-  playNoise({ dur: 0.2, vol: 0.11, f1: 180, f2: 900, q: 0.8 });
+playNoise({ dur: 0.2, vol: 0.11, f1: 180, f2: 900, q: 0.8 });
   playOsc({ freq: 155, endFreq: 50, dur: 0.2, type: 'triangle', vol: 0.095 });
   playOsc({ freq: 92, endFreq: 38, dur: 0.18, type: 'sine', vol: 0.08 });
 }
@@ -444,7 +513,7 @@ function sfxHit(heavy = false, crit = false) {
   }
   if (crit) {
     playOsc({ freq: 1320, endFreq: 1980, dur: 0.12, type: 'sine', vol: 0.075, rev: true });
-    playNoise({ dur: 0.08, vol: 0.065, f1: 3200, f2: 5200, q: 1.2 });
+playNoise({ dur: 0.08, vol: 0.065, f1: 3200, f2: 5200, q: 1.2 });
   }
 }
 function sfxHurt() {
@@ -464,7 +533,7 @@ function sfxEnemyDie(kind) {
     playNoise({ dur: 0.12, vol: 0.05, f1: 1600, f2: 600, q: 1.4 });
   } else {
     playOsc({ freq: 300, endFreq: 82, dur: 0.18, type: 'triangle', vol: 0.07 });
-    playNoise({ dur: 0.14, vol: 0.07, f1: 760, f2: 260, q: 1 });
+playNoise({ dur: 0.14, vol: 0.07, f1: 760, f2: 260, q: 1 });
   }
 }
 function sfxCasterShoot() {
@@ -507,7 +576,7 @@ function sfxVictory() {
 }
 function sfxDefeat() {
   playOsc({ freq: 196, endFreq: 98, dur: 0.4, type: 'sawtooth', vol: 0.09, rev: true });
-  playOsc({ freq: 146.83, endFreq: 65.41, dur: 0.6, type: 'triangle', vol: 0.09, delay: 0.24, rev: true });
+playOsc({ freq: 146.83, endFreq: 65.41, dur: 0.6, type: 'triangle', vol: 0.09, delay: 0.24, rev: true });
   playNoise({ dur: 0.5, vol: 0.07, f1: 400, f2: 90, type: 'lowpass' });
 }
 function sfxStep() {
@@ -532,7 +601,7 @@ function scheduleBGM() {
     BGM.mode = mode;
     BGM.step = 0;
     BGM.nextTime = now + 0.06;
-  }
+}
   if (BGM.nextTime === 0 || BGM.nextTime < now - 0.2) {
     BGM.nextTime = now + 0.06;
   }
@@ -561,7 +630,7 @@ function scheduleMenuStep(s, t) {
   } else if (s === 2) {
     playOsc({ freq: 587.33, dur: 0.65, type: 'triangle', vol: 0.024, when: t, dest: bgmBus, rev: true });
   } else if (s === 4) {
-    playOsc({ freq: 174.61, dur: 2.4, type: 'triangle', vol: 0.02, when: t, dest: bgmBus, attack: 0.4, rev: true });
+playOsc({ freq: 174.61, dur: 2.4, type: 'triangle', vol: 0.02, when: t, dest: bgmBus, attack: 0.4, rev: true });
   } else if (s === 6) {
     playOsc({ freq: 440, dur: 0.7, type: 'triangle', vol: 0.022, when: t, dest: bgmBus, rev: true });
 }
@@ -584,7 +653,7 @@ function scheduleBattleStep(s, t, sd) {
     playOsc({ freq: 115, endFreq: 38, dur: 0.15, type: 'sine', vol: 0.105, when: t, dest: bgmBus });
   }
   if ((s === 4 || s === 12) && intensity > 0.15) {
-    playNoise({ dur: 0.075, vol: 0.04 * intensity, f1: 1750, f2: 1200, q: 1, when: t, dest: bgmBus });
+playNoise({ dur: 0.075, vol: 0.04 * intensity, f1: 1750, f2: 1200, q: 1, when: t, dest: bgmBus });
     playOsc({ freq: 190, endFreq: 120, dur: 0.05, type: 'triangle', vol: 0.02 * intensity, when: t, dest: bgmBus });
   }
   if (s % 2 === 1 && intensity > 0.22) {
@@ -605,7 +674,7 @@ playNoise({ dur: 0.025, vol: 0.016 * (0.5 + intensity), f1: 6500, f2: 6200, type
   if (intensity > 0.35) {
     if (s === 2) lead(349.23, 0.22, 0.032);
     if (s === 10) lead(293.66, 0.25, 0.032);
-    if (s === 14) lead(349.23, 0.22, 0.032);
+if (s === 14) lead(349.23, 0.22, 0.032);
   }
   if (intensity > 0.65) {
     if (s === 6) lead(440, 0.2, 0.032);
@@ -718,7 +787,7 @@ function applyQuality() {
   }
   if (appliedShadowState !== !low) {
     appliedShadowState = !low;
-    scene.traverse(obj => {
+scene.traverse(obj => {
       if (obj.userData.lowHide) obj.visible = !low;
       if (!obj.material) return;
       const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -744,7 +813,7 @@ borderRing.position.y = 0.03;
 scene.add(borderRing);
 function applyLevelTheme(lv) {
   scene.background.setHex(lv.sky);
-  scene.fog.color.setHex(lv.sky);
+scene.fog.color.setHex(lv.sky);
   ground.material.color.setHex(lv.ground);
   borderRing.material.color.setHex(lv.ring);
 }
@@ -796,7 +865,7 @@ function levelLayout(id) {
     2: [p('wall', -5, -2, 1.15), p('wall', 5, -2, 1.15), p('wall', -5, 5, 1.15), p('wall', 5, 5, 1.15), p('pillar', 0, -7, 0.75)],
     3: [p('pillar', 0, -8, 0.8), ...[-6, -2, 2, 6].flatMap(z => [p('tomb', -4.5, z, 0.55), p('tomb', 4.5, z, 0.55)])],
     4: [p('rock', -6, -5, 1.0), p('rock', 0, -7, 0.85), p('rock', 6, -4, 1.0), p('rock', -5, 4, 0.9), p('rock', 5, 5, 1.0), p('rock', 0, 7, 0.8)],
-    5: Array.from({ length: 6 }, (_, i) => p('crystal', Math.sin(i * Math.PI / 3) * 7, Math.cos(i * Math.PI / 3) * 7, 0.65)),
+5: Array.from({ length: 6 }, (_, i) => p('crystal', Math.sin(i * Math.PI / 3) * 7, Math.cos(i * Math.PI / 3) * 7, 0.65)),
 6: [p('pillar', 0, -6, 0.85), p('pillar', 6, 0, 0.85), p('pillar', 0, 6, 0.85), p('pillar', -6, 0, 0.85), p('rock', -7, -7, 0.8), p('rock', 7, 7, 0.8)],
     7: [-8, -4, 0, 4, 8].map((z, i) => p('obelisk', i % 2 ? 4 : -4, z, 0.75)),
     8: [p('barricade', -6, -3, 1.15), p('barricade', 0, -3, 1.15), p('barricade', 6, -3, 1.15), p('barricade', -3, 5, 1.15), p('barricade', 3, 5, 1.15)],
@@ -808,7 +877,7 @@ function levelLayout(id) {
 function addFloorMesh(group, geo, material, x = 0, z = 0, angle = 0) {
   const m = new THREE.Mesh(geo, material);
   m.rotation.x = -Math.PI / 2;
-  m.rotation.z = angle;
+m.rotation.z = angle;
   m.position.set(x, 0.045, z);
   group.add(m);
 }
@@ -825,7 +894,7 @@ const g = new THREE.Group();
     addMesh(g, G(barricade ? 'map_barricade' : 'map_wall', () => new THREE.BoxGeometry(2.3, barricade ? 1.0 : 1.4, 0.65)), mats.stone, 0, barricade ? 0.5 : 0.7, 0);
     addDetail(g, G('map_walltrim', () => new THREE.BoxGeometry(2.45, 0.14, 0.78)), mats.accent, 0, barricade ? 1.0 : 1.4, 0);
     if (barricade) for (const x of [-0.75, 0, 0.75]) addDetail(g, G('map_barricade_spike', () => new THREE.ConeGeometry(0.1, 0.65, 5)), mats.dark, x, 1.28, 0);
-  } else if (o.type === 'tomb') {
+} else if (o.type === 'tomb') {
 addMesh(g, G('map_tomb', () => new THREE.BoxGeometry(0.78, 1.25, 0.35)), mats.stone, 0, 0.63, 0);
     addDetail(g, G('map_tomb_v', () => new THREE.BoxGeometry(0.1, 0.6, 0.05)), mats.accent, 0, 0.75, 0.2);
     addDetail(g, G('map_tomb_h', () => new THREE.BoxGeometry(0.42, 0.1, 0.05)), mats.accent, 0, 0.85, 0.2);
@@ -1377,7 +1446,7 @@ let wave = 1, waveKills = 0, waveTarget = 6;
 let totalKills = 0, elapsedTime = 0;
 let attackCooldown = 0, cdMax = currentWeapon.cd;
 let hurtCooldown = 0, spawnTimer = 0;
-let attackQueued = false, attackHeld = false, attackPointerId = null;
+let attackQueued = false, attackHeld = false, attackPointerId = null, attackPointerRaw = null;
 let swing = 0, swingDur = 0.22, swingKind = 0;
 const keys = Object.create(null);
 let moveX = 0, moveZ = 0, walkT = 0, idleT = 0, menuT = 0;
@@ -1449,38 +1518,67 @@ const touchSizeInput = document.getElementById('touchSize');
 function saveTouchSettings() {
   try { localStorage.setItem('dungeon_touch_layout', JSON.stringify(touchSettings)); } catch (e) {}
 }
+function touchOrientKey() {
+  const w = gameEl.clientWidth || window.innerWidth || 1;
+  const h = gameEl.clientHeight || window.innerHeight || 1;
+  return w >= h ? 'l' : 'p';
+}
+function currentTouchLayout() {
+  return touchSettings.layouts[touchOrientKey()];
+}
 function applyTouchLayout() {
+  const layout = currentTouchLayout();
   for (const [id, elementId] of Object.entries(TOUCH_CONTROL_IDS)) {
     const el = document.getElementById(elementId);
-    const p = touchSettings[id];
-    el.style.scale = String(touchSettings.scale);
+    const p = layout[id];
+    const scale = Number.isFinite(touchSettings.sizes[id]) ? touchSettings.sizes[id] : 1;
+    el.style.scale = String(scale);
     if (IS_MOBILE_DEVICE && p) {
       const fallbackSize = { joy: 120, atk: 92, wpn: 66 }[id];
-      const size = touchBaseSizes[id] || { w: fallbackSize, h: fallbackSize };
-      const maxX = Math.max(0, 1 - size.w * touchSettings.scale / Math.max(1, gameEl.clientWidth));
-      const maxY = Math.max(0, 1 - size.h * touchSettings.scale / Math.max(1, gameEl.clientHeight));
-      p.x = Math.max(0, Math.min(maxX, p.x));
-p.y = Math.max(0, Math.min(maxY, p.y));
-      el.style.left = (p.x * 100) + '%';
-      el.style.top = (p.y * 100) + '%';
+const size = touchBaseSizes[id] || { w: fallbackSize, h: fallbackSize };
+      const maxX = Math.max(0, 1 - size.w * scale / Math.max(1, gameEl.clientWidth));
+      const maxY = Math.max(0, 1 - size.h * scale / Math.max(1, gameEl.clientHeight));
+      const px = Math.max(0, Math.min(maxX, p.x));
+      const py = Math.max(0, Math.min(maxY, p.y));
+      el.style.left = (px * 100) + '%';
+      el.style.top = (py * 100) + '%';
       el.style.right = 'auto';
       el.style.bottom = 'auto';
     } else {
       el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = '';
     }
   }
+  /* 攻击键单独放大后会压到切换键上，默认布局下把切换键再往左让出空间，保证两个都点得到 */
+  const wpnEl = document.getElementById('wpn');
+  if (!layout.wpn) {
+    wpnEl.style.right = '';
+    if (IS_MOBILE_DEVICE && !layout.atk) {
+      const atkEl = document.getElementById('atk');
+      const gameRect = gameEl.getBoundingClientRect();
+      const atkRect = atkEl.getBoundingClientRect();
+      const defRight = parseFloat(getComputedStyle(wpnEl).right) || 0;
+const need = (gameRect.right - atkRect.left) + 8;
+      if (need > defRight) wpnEl.style.right = Math.round(need) + 'px';
+    }
+  }
 }
 function measureDefaultTouchLayout() {
   const result = {};
   const w = Math.max(1, gameEl.clientWidth), h = Math.max(1, gameEl.clientHeight);
+  const olds = {};
   for (const [id, elementId] of Object.entries(TOUCH_CONTROL_IDS)) {
     const el = document.getElementById(elementId);
-    const oldDisplay = el.style.display;
+    olds[id] = el.style.display;
     el.style.display = 'block';
     el.style.left = ''; el.style.top = ''; el.style.right = ''; el.style.bottom = ''; el.style.scale = '1';
+  }
+  /* 先让默认布局（含切换键避让）落到真实位置上，再量，编辑器里的预览才不会和实际差一截 */
+  applyTouchLayout();
+  for (const [id, elementId] of Object.entries(TOUCH_CONTROL_IDS)) {
+    const el = document.getElementById(elementId);
     touchBaseSizes[id] = { w: el.offsetWidth, h: el.offsetHeight };
     result[id] = { x: el.offsetLeft / w, y: el.offsetTop / h };
-    el.style.display = oldDisplay;
+    el.style.display = olds[id];
   }
   applyTouchLayout();
   return result;
@@ -1493,28 +1591,52 @@ const w = Math.max(1, gameEl.clientWidth), h = Math.max(1, gameEl.clientHeight);
   p.x = Math.max(0, Math.min(maxX, p.x));
   p.y = Math.max(0, Math.min(maxY, p.y));
 }
+let touchSelected = 'atk';
+function touchSizeOf(id) {
+  return touchEditData && touchEditData.sizes ? touchEditData.sizes[id] : 1;
+}
+function syncTouchPickers() {
+  document.querySelectorAll('.sizeChip').forEach(chip => {
+    chip.classList.toggle('sel', chip.dataset.control === touchSelected);
+  });
+  document.querySelectorAll('.touchDrag').forEach(preview => {
+    preview.classList.toggle('sel', preview.dataset.control === touchSelected);
+  });
+}
 function renderTouchEditor() {
   if (!touchEditData) return;
   for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
     const preview = document.querySelector(`.touchDrag[data-control="${id}"]`);
-    const p = touchEditData[id];
-    clampTouchPosition(p, id, touchEditData.scale);
+const p = touchEditData[id];
+    const scale = touchSizeOf(id);
+    clampTouchPosition(p, id, scale);
     const size = touchBaseSizes[id];
     preview.style.width = size.w + 'px';
     preview.style.height = size.h + 'px';
     preview.style.left = (p.x * 100) + '%';
     preview.style.top = (p.y * 100) + '%';
-    preview.style.scale = String(touchEditData.scale);
+    preview.style.scale = String(scale);
   }
-  touchSizeInput.value = String(Math.round(touchEditData.scale * 100));
-  document.getElementById('touchSizeValue').textContent = Math.round(touchEditData.scale * 100) + '%';
+  syncTouchPickers();
+  /* 滑杆只作用于当前选中的控件，三个控件各调各的 */
+  const pct = Math.round(touchSizeOf(touchSelected) * 100);
+  if (touchSizeInput.value !== String(pct)) touchSizeInput.value = String(pct);
+  document.getElementById('touchSizeValue').textContent = pct + '%';
+}
+function setTouchSize(percent) {
+  if (!touchEditData) return;
+  const v = Math.max(0.8, Math.min(1.3, percent / 100));
+  touchEditData.sizes[touchSelected] = v;
+  renderTouchEditor();
+  commitTouchEditor();
 }
 function commitTouchEditor() {
   if (!touchEditData) return;
-  touchSettings = {
-    joy: { ...touchEditData.joy }, atk: { ...touchEditData.atk }, wpn: { ...touchEditData.wpn },
-    scale: touchEditData.scale
-  };
+  const layout = currentTouchLayout();
+  for (const id of Object.keys(TOUCH_CONTROL_IDS)) {
+    layout[id] = { ...touchEditData[id] };
+touchSettings.sizes[id] = touchEditData.sizes[id];
+  }
   saveTouchSettings();
   applyTouchLayout();
 }
@@ -1522,8 +1644,9 @@ function openTouchLayout() {
   initAudio(); sfxClick();
   resetInputs();
   const defaults = measureDefaultTouchLayout();
-  touchEditData = { scale: touchSettings.scale };
-  for (const id of Object.keys(TOUCH_CONTROL_IDS)) touchEditData[id] = { ...(touchSettings[id] || defaults[id]) };
+  const layout = currentTouchLayout();
+  touchEditData = { sizes: { ...touchSettings.sizes } };
+  for (const id of Object.keys(TOUCH_CONTROL_IDS)) touchEditData[id] = { ...(layout[id] || defaults[id]) };
   touchLayoutOpen = true;
   touchLayoutScreen.classList.add('show');
   renderTouchEditor();
@@ -1541,10 +1664,10 @@ document.getElementById('pauseTouchKeysBtn').addEventListener('pointerdown', e =
 document.getElementById('closeTouchBtn').addEventListener('pointerdown', e => { e.preventDefault(); closeTouchLayout(); });
 document.getElementById('resetTouchBtn').addEventListener('pointerdown', e => {
   e.preventDefault();
-  touchSettings = { joy: null, atk: null, wpn: null, scale: 1 };
+  touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1 }, layouts: emptyTouchLayouts() };
   saveTouchSettings();
   const defaults = measureDefaultTouchLayout();
-  touchEditData = { joy: { ...defaults.joy }, atk: { ...defaults.atk }, wpn: { ...defaults.wpn }, scale: 1 };
+  touchEditData = { joy: { ...defaults.joy }, atk: { ...defaults.atk }, wpn: { ...defaults.wpn }, sizes: { ...touchSettings.sizes } };
   renderTouchEditor();
   sfxClick();
 });
@@ -1553,9 +1676,14 @@ document.querySelectorAll('.touchDrag').forEach(preview => {
     e.preventDefault();
     if (!touchEditData) return;
     const id = preview.dataset.control;
+    touchSelected = id;
+    syncTouchPickers();
+    const pct = Math.round(touchSizeOf(id) * 100);
+    touchSizeInput.value = String(pct);
+    document.getElementById('touchSizeValue').textContent = pct + '%';
     touchDrag = { id, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, x: touchEditData[id].x, y: touchEditData[id].y };
     try { preview.setPointerCapture(e.pointerId); } catch (err) {}
-  });
+});
   preview.addEventListener('pointermove', e => {
     if (!touchDrag || touchDrag.pointerId !== e.pointerId || touchDrag.id !== preview.dataset.control) return;
 e.preventDefault();
@@ -1574,11 +1702,52 @@ e.preventDefault();
   preview.addEventListener('pointerup', finishDrag);
   preview.addEventListener('pointercancel', finishDrag);
 });
+document.querySelectorAll('.sizeChip').forEach(chip => {
+  chip.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!touchEditData) return;
+    touchSelected = chip.dataset.control;
+    renderTouchEditor();
+    sfxClick();
+});
+});
+/* 原生 range 在 touch-action:none 的游戏页面上拖不动，这里自己接管指针，按下即可连续拖动 */
+let touchSizeDragging = false;
+function applyTouchSizeFromPointer(clientX) {
+  if (!touchEditData) return;
+  const rect = touchSizeInput.getBoundingClientRect();
+  if (rect.width <= 0) return;
+  const min = Number(touchSizeInput.min) || 80;
+  const max = Number(touchSizeInput.max) || 130;
+  const step = Number(touchSizeInput.step) || 5;
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  let v = min + ratio * (max - min);
+  v = Math.round(v / step) * step;
+  v = Math.max(min, Math.min(max, v));
+  if (String(v) !== touchSizeInput.value) setTouchSize(v);
+}
+touchSizeInput.addEventListener('pointerdown', e => {
+  if (!touchEditData) return;
+  e.preventDefault();
+  touchSizeDragging = true;
+  try { touchSizeInput.setPointerCapture(e.pointerId); } catch (err) {}
+  applyTouchSizeFromPointer(e.clientX);
+});
+touchSizeInput.addEventListener('pointermove', e => {
+  if (!touchSizeDragging) return;
+  e.preventDefault();
+applyTouchSizeFromPointer(e.clientX);
+});
+const endTouchSizeDrag = e => {
+  if (!touchSizeDragging) return;
+  touchSizeDragging = false;
+  try { touchSizeInput.releasePointerCapture(e.pointerId); } catch (err) {}
+};
+touchSizeInput.addEventListener('pointerup', endTouchSizeDrag);
+touchSizeInput.addEventListener('pointercancel', endTouchSizeDrag);
 touchSizeInput.addEventListener('input', () => {
   if (!touchEditData) return;
-  touchEditData.scale = Number(touchSizeInput.value) / 100;
-  renderTouchEditor();
-  commitTouchEditor();
+  setTouchSize(Number(touchSizeInput.value));
 });
 
 /* ---------- 局外武器背包 ---------- */
@@ -1593,7 +1762,7 @@ function renderLoadout() {
     const selected = equippedWeapons.includes(idx);
     const card = document.createElement('button');
     card.className = 'weaponCard' + (selected ? ' selected' : '') + (locked ? ' locked' : '');
-    card.dataset.weapon = String(idx);
+card.dataset.weapon = String(idx);
     card.innerHTML = `<strong>${w.name}${selected ? ' · 已装备' : ''}${locked ? ' · 🔒' : ''}</strong><small>${locked ? '通关第 5 关后解锁' : w.desc}</small>`;
     loadoutList.appendChild(card);
   });
@@ -1620,7 +1789,7 @@ document.getElementById(id).addEventListener('pointerdown', e => { e.preventDefa
 document.getElementById('closeLoadoutBtn').addEventListener('pointerdown', e => { e.preventDefault(); closeLoadout(); });
 loadoutList.addEventListener('pointerdown', e => {
   const card = e.target.closest('.weaponCard');
-  if (!card) return;
+if (!card) return;
   e.preventDefault();
   const idx = Number(card.dataset.weapon);
   if (WEAPONS[idx].id === 'bow' && !bowUnlocked) {
@@ -1689,7 +1858,7 @@ if (mode === 'auto') wantLandscape = isPhysLandscape;
   const h = needRotate ? sw : sh;
 
   gameEl.style.width = w + 'px';
-  gameEl.style.height = h + 'px';
+gameEl.style.height = h + 'px';
   gameEl.style.transform = needRotate
     ? 'translate(-50%,-50%) rotate(90deg)'
     : 'translate(-50%,-50%)';
@@ -1717,7 +1886,7 @@ document.querySelectorAll('#orientMenu button').forEach(b => {
 function updateUI() {
   startScreen.classList.toggle('hide', gameState !== 'menu');
   levelScreen.classList.toggle('show', gameState === 'select');
-  pauseMenu.classList.toggle('show', gameState === 'paused');
+pauseMenu.classList.toggle('show', gameState === 'paused');
   resultScreen.classList.toggle('show', gameState === 'result');
 
   const inGame = (gameState === 'playing' || gameState === 'paused');
@@ -1741,7 +1910,7 @@ levelGrid.innerHTML = '';
     const best = bestTimes[lv.id];
     card.innerHTML =
       `<div class="lvTitle">第 ${lv.id} 关</div>` +
-      `<div class="lvWaves">${lv.name} · ${lv.waves} 波</div>` +
+`<div class="lvWaves">${lv.name} · ${lv.waves} 波</div>` +
       (best ? `<div class="lvBest">最佳 ${Number(best).toFixed(1)}s</div>` : '') +
       (unlocked ? '' : `<div class="lvLock">🔒</div>`);
     if (unlocked) {
@@ -1781,6 +1950,12 @@ function resumeGame() {
   sfxClick();
   gameState = 'playing';
   paused = false;
+/* 暂停时手指没松开：继续后自动接上攻击，不用重新按一次 */
+  if (attackPointerRaw !== null && attackPointerId === null) {
+    attackPointerId = attackPointerRaw;
+    attackHeld = true;
+    attackQueued = true;
+  }
   updateUI();
 }
 
@@ -1809,7 +1984,7 @@ for (const o of orbs) scene.remove(o.mesh);
   for (const p of particles) recycleParticle(p);
   particles.length = 0;
   arcHolder.visible = false; arcLife = 0;
-  shockMesh.visible = false; shockLife = 0;
+shockMesh.visible = false; shockLife = 0;
   thrustMesh.visible = false; thrustLife = 0;
   shake = 0; hurtFlash = 0; hitStop = 0; fovPulse = 0;
   eliteAlive = false;
@@ -1834,9 +2009,15 @@ function startLevel(idx) {
   buildLevelMap(LEVELS[idx - 1]);
   gameState = 'playing';
   paused = false;
+  /* 开局上报给游戏馆，站点据此统计真实游玩次数（直接打开本文件时无父页面，跳过） */
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'yunyouwang:play', game: 'dungeon' }, '*');
+    }
+  } catch (e) {}
   upgradeOpen = false;
   upgradeModal.style.display = 'none';
-  waveBanner.style.opacity = 0;
+waveBanner.style.opacity = 0;
 level = 1; exp = 0; expNext = 5;
   wave = 1; waveKills = 0;
   waveTarget = 6 + (currentLevelIdx - 1) * 2;
@@ -1874,7 +2055,7 @@ level = 1; exp = 0; expNext = 5;
 function nextWave() {
   wave++;
   waveKills = 0;
-  waveTarget = 6 + (wave - 1) * 2 + (currentLevelIdx - 1) * 2;
+waveTarget = 6 + (wave - 1) * 2 + (currentLevelIdx - 1) * 2;
 hp = Math.min(stats.maxHp, hp + 20);
   spawnBurst(player.position.x, 1.0, player.position.z, 'heal', 8, 2.5);
 
@@ -1908,7 +2089,7 @@ function finishLevel(win) {
     }
   }
   let bowJustUnlocked = false;
-  if (win && currentLevelIdx === 5 && !bowUnlocked) {
+if (win && currentLevelIdx === 5 && !bowUnlocked) {
     bowUnlocked = true;
 saveBowUnlock();
     bowJustUnlocked = true;
@@ -1924,7 +2105,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.3.0<br>` +
+    `游戏版本：v1.3.4<br>` +
     `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name}<br>` +
     `波次：${win ? maxWave : wave} / ${maxWave}<br>` +
     `击杀：${totalKills}<br>` +
@@ -1936,11 +2117,26 @@ saveBowUnlock();
         (unlockedNew
           ? `已解锁 第 ${currentLevelIdx + 1} 关`
           : (currentLevelIdx === MAX_LEVEL ? '全部关卡已通关！' : '关卡已完成'))
-        + '</span>'
++ '</span>'
       : '');
   if (bowJustUnlocked) {
     resStats.innerHTML += '<br><span style="color:#69f0ae">新武器「弓箭」已解锁，可在武器背包装备！</span>';
 }
+
+  /* 通关且还有下一关时，主按钮给“下一关”，重玩降为次要按钮 */
+  const nextBtn = document.getElementById('btnNextRes');
+  const replayBtn = document.getElementById('btnReplayRes');
+  const canNext = win && currentLevelIdx < MAX_LEVEL;
+  nextBtn.hidden = !canNext;
+  if (canNext) {
+    nextBtn.className = 'bigBtn';
+    nextBtn.textContent = `下一关 · 第 ${currentLevelIdx + 1} 关`;
+    replayBtn.className = 'secBtn';
+    replayBtn.textContent = '重玩本关';
+  } else {
+    replayBtn.className = 'bigBtn';
+    replayBtn.textContent = '重玩';
+  }
 
   updateUI();
 }
@@ -1954,7 +2150,7 @@ function updateJoyFromEvent(e) {
   if (rotated) { [dx, dy] = [dy, -dx]; }
   const max = 44;
   const len = Math.hypot(dx, dy);
-  if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+if (len > max) { dx = dx / len * max; dy = dy / len * max; }
   setStick(dx, dy);
   const nx = dx / max, ny = dy / max;
   const magnitude = Math.hypot(nx, ny);
@@ -1992,11 +2188,14 @@ atkBtn.addEventListener('pointerdown', e => {
   initAudio();
   if (gameState !== 'playing' || paused) return;
   attackPointerId = e.pointerId;
+  attackPointerRaw = e.pointerId;
   attackHeld = true;
   attackQueued = true;
   try { atkBtn.setPointerCapture(e.pointerId); } catch (err) {}
 });
 function endAttack(e) {
+  /* 手指是否还压着要单独记，暂停会清空 attackPointerId，恢复时才能判断该不该接着打 */
+  if (attackPointerRaw !== null && e.pointerId === attackPointerRaw) attackPointerRaw = null;
   if (attackPointerId !== null && e.pointerId !== attackPointerId) return;
   attackPointerId = null;
   attackHeld = false;
@@ -2011,7 +2210,7 @@ function switchWeapon() {
 weaponSlot = (weaponSlot + 1) % equippedWeapons.length;
   applyLoadout();
   attackCooldown = Math.max(attackCooldown, 0.16);
-  cdMax = Math.max(0.16, currentWeapon.cd * stats.cdMul);
+cdMax = Math.max(0.16, currentWeapon.cd * stats.cdMul);
   sfxWeaponSwitch();
 }
 wpnBtn.addEventListener('pointerdown', e => {
@@ -2052,7 +2251,7 @@ e.preventDefault();
   initAudio();
   sfxClick();
   gameState = 'menu';
-  clearAllEntities();
+clearAllEntities();
   updateUI();
 });
 document.getElementById('btnResume').addEventListener('pointerdown', e => {
@@ -2076,6 +2275,13 @@ document.getElementById('btnReplayRes').addEventListener('pointerdown', e => {
   initAudio();
   sfxClick();
   startLevel(currentLevelIdx);
+});
+document.getElementById('btnNextRes').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  sfxClick();
+  if (currentLevelIdx >= MAX_LEVEL) return;
+  startLevel(currentLevelIdx + 1);
 });
 document.getElementById('btnExitRes').addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -2112,7 +2318,7 @@ const BINDING_ACTIONS = [
 let bindings = { ...DEFAULT_BINDINGS };
 try {
   const saved = JSON.parse(localStorage.getItem('dungeon_keybindings') || 'null');
-  if (saved && typeof saved === 'object') {
+if (saved && typeof saved === 'object') {
     const candidate = { ...DEFAULT_BINDINGS };
     for (const action of BINDING_ACTIONS) {
       const code = saved[action.id];
@@ -2134,7 +2340,7 @@ function keyName(code) {
   };
   if (names[code]) return names[code];
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);
-  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+if (/^Digit[0-9]$/.test(code)) return code.slice(5);
   if (/^Numpad/.test(code)) return '小键盘 ' + code.slice(6);
   return code.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
@@ -2162,7 +2368,7 @@ function openKeybinds() {
   resetInputs();
   keybindOpen = true;
   listeningAction = null;
-  keybindStatus.textContent = '';
+keybindStatus.textContent = '';
   renderKeybinds();
   keybindScreen.classList.add('show');
 }
@@ -2230,7 +2436,7 @@ document.addEventListener('keydown', e => {
         renderKeybinds();
       } else {
         closeKeybinds();
-      }
+}
     } else if (listeningAction && !e.repeat) {
       assignBinding(listeningAction, e.code);
 }
@@ -2260,7 +2466,7 @@ function updateKeyboardMovement() {
   const z = (keys[bindings.down] ? 1 : 0) - (keys[bindings.up] ? 1 : 0);
   if (x || z) {
     const length = Math.hypot(x, z);
-    moveX = x / length; moveZ = z / length;
+moveX = x / length; moveZ = z / length;
   } else if (joyId === null) {
 moveX = 0; moveZ = 0;
   }
@@ -2284,7 +2490,7 @@ const UPGRADES = [
   { icon: '⚡', name: '迅捷之手', desc: '攻击冷却 -20%（最多叠加至 50%）', color: '#4fc3f7', apply: () => { stats.cdMul = Math.max(0.5, stats.cdMul * 0.8); } },
   { icon: '📏', name: '长柄精通', desc: '攻击范围 +20%', color: '#80cbc4', apply: () => { stats.rangeMul *= 1.2; } },
   { icon: '🛡️', name: '钢铁之躯', desc: '最大生命 +30 并回复 30', color: '#66bb6a', apply: () => { stats.maxHp += 30; hp = Math.min(stats.maxHp, hp + 30); } },
-  { icon: '👢', name: '疾风步', desc: '移动速度 +15%', color: '#aed581', apply: () => { stats.speed *= 1.15; } },
+{ icon: '👢', name: '疾风步', desc: '移动速度 +15%', color: '#aed581', apply: () => { stats.speed *= 1.15; } },
 { icon: '🩸', name: '嗜血', desc: '每次击杀回复 6 点生命', color: '#ef5350', apply: () => { stats.killHeal += 6; } },
   { icon: '🧱', name: '铁壁', desc: '受到的伤害 -20%', color: '#78909c', apply: () => { stats.damageTakenMul *= 0.8; } },
   { icon: '💪', name: '巨力', desc: '基础攻击伤害 +1', color: '#ffa726', apply: () => { stats.dmgAdd += 1; } },
@@ -2305,7 +2511,7 @@ function showUpgradeChoice() {
     choices.push(pool.splice(idx, 1)[0]);
   }
   upgradeList.innerHTML = '';
-  choices.forEach((u, i) => {
+choices.forEach((u, i) => {
     const card = document.createElement('div');
 card.className = 'upCard';
     card.style.borderColor = u.color;
@@ -2366,7 +2572,7 @@ function spawnEnemy(type) {
   e.userData.hit = 0;
   e.userData.hitCrit = false;
   e.userData.phase = Math.random() * 6;
-  e.userData.stun = 0;
+e.userData.stun = 0;
   e.userData.kx = 0;
   e.userData.kz = 0;
 
@@ -2388,7 +2594,7 @@ e.userData.hp = Math.max(1, Math.round((2 + wave) * levelScale));
     e.userData.speed = (1.1 + wave * 0.1) * (0.9 + levelScale * 0.08);
     e.userData.damage = Math.round((5 + wave * 2) * levelScale);
     e.userData.hitRadius = 1.1;
-    e.userData.shootCd = 1.2 + Math.random() * 1.5;
+e.userData.shootCd = 1.2 + Math.random() * 1.5;
   }
 
   scene.add(e);
@@ -2419,7 +2625,7 @@ function spawnElite() {
   const a = Math.random() * Math.PI * 2;
   const r = 18 + Math.random() * 4;
   e.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-  resolveObstacleCollision(e.position, 0.8);
+resolveObstacleCollision(e.position, 0.8);
   const baseScale = 1.35 + wave * 0.04;
 e.scale.setScalar(baseScale);
   e.userData.type = 'elite';
@@ -2449,7 +2655,7 @@ function spawnProjectile(from, to, damage) {
   mesh.position.set(from.x, 1.1, from.z);
   const dx = to.x - from.x;
   const dz = to.z - from.z;
-  const len = Math.hypot(dx, dz) || 1;
+const len = Math.hypot(dx, dz) || 1;
   const speed = 8;
   scene.add(mesh);
 projectiles.push({ mesh, vx: dx / len * speed, vz: dz / len * speed, damage, life: 4.0 });
@@ -2474,7 +2680,7 @@ function addWarning(x, z, damage) {
   const group = new THREE.Group();
   const disc = new THREE.Mesh(warnDiscGeo, warnDiscMat);
   disc.rotation.x = -Math.PI / 2;
-  disc.position.y = 0.06;
+disc.position.y = 0.06;
   const edge = new THREE.Mesh(warnEdgeGeo, warnEdgeMat);
 edge.rotation.x = -Math.PI / 2;
   edge.position.y = 0.07;
@@ -2507,7 +2713,7 @@ function showArcForAttack(range, x, z, ry) {
   arcEdge.geometry = g.edge;
   arcFanMat.color.setHex(st.fan);
   arcEdgeMat.color.setHex(st.edge);
-  arcFan.scale.set(range, range, 1);
+arcFan.scale.set(range, range, 1);
   arcEdge.scale.set(range, range, 1);
 arcHolder.position.set(x, 0.08, z);
   arcHolder.rotation.y = ry;
@@ -2540,7 +2746,7 @@ function attack() {
   swing = 1;
   swingKind = weaponIdx;
   swingDur = weaponIdx === 1 ? 0.34 : (weaponIdx === 2 ? 0.2 : 0.22);
-  const w = currentWeapon;
+const w = currentWeapon;
   const range = w.range * stats.rangeMul;
   let dmg = Math.ceil(w.dmg * stats.dmgMul + stats.dmgAdd);
 let isCrit = false;
@@ -2569,7 +2775,7 @@ let isCrit = false;
     shockMesh.position.set(player.position.x + fx * 0.9, 0.12, player.position.z + fz * 0.9);
     shockMesh.scale.setScalar(0.8);
     shockMat.opacity = 0.75;
-    shockMesh.visible = true;
+shockMesh.visible = true;
     shockLife = SHOCK_MAX;
     fovPulse = Math.max(fovPulse, 3.5);
   } else if (weaponIdx === 2) {
@@ -2602,8 +2808,7 @@ sfxSpearSwing();
     e.userData.hitCrit = isCrit;
     hitAny = true;
     if (isCrit) critAny = true;
-
-    const knock = (w.knock || 0) * (e.userData.type === 'elite' ? 0.15 : 1);
+const knock = (w.knock || 0) * (e.userData.type === 'elite' ? 0.15 : 1);
     if (knock > 0 && d > 0.01) {
 e.userData.kx += (dx / d) * knock;
       e.userData.kz += (dz / d) * knock;
@@ -2632,7 +2837,7 @@ e.userData.kx += (dx / d) * knock;
     const p = projectiles[i];
     const dx = p.mesh.position.x - player.position.x;
     const dz = p.mesh.position.z - player.position.z;
-    const d = Math.hypot(dx, dz);
+const d = Math.hypot(dx, dz);
     if (d > range) continue;
     if (d > 0.001) {
 const dot = (dx * fx + dz * fz) / d;
@@ -2661,7 +2866,7 @@ function trackPerformance(rawDt) {
   const fps = perfFrames / perfTime;
   perfTime = 0; perfFrames = 0;
   if (fps < 44) {
-    perfGoodWindows = 0;
+perfGoodWindows = 0;
     if (qualityLevel !== 'low') {
       qualityLevel = 'low';
 resolutionScale = 0.85;
@@ -2703,7 +2908,7 @@ function animate() {
     menuT += realDt;
     legL.rotation.x *= 0.85;
     legR.rotation.x *= 0.85;
-    armL.rotation.x *= 0.85;
+armL.rotation.x *= 0.85;
     armR.rotation.x += (-0.25 - armR.rotation.x) * 0.25;
 weaponPivot.rotation.x *= 0.8;
     weaponPivot.rotation.z *= 0.8;
@@ -2736,7 +2941,7 @@ weaponPivot.rotation.x *= 0.8;
     p.mesh.position.y += p.vy * dt;
     p.mesh.position.z += p.vz * dt;
     if (p.mesh.position.y < 0.06) { p.mesh.position.y = 0.06; p.vy *= -0.4; }
-    const s = Math.max(0.01, p.life / p.maxLife);
+const s = Math.max(0.01, p.life / p.maxLife);
 p.mesh.scale.setScalar(s);
     p.mesh.rotation.x += dt * 8;
     p.mesh.rotation.y += dt * 6;
@@ -2772,7 +2977,7 @@ p.mesh.scale.setScalar(s);
     elapsedTime += realDt;
     updateKeyboardMovement();
     const moving = Math.hypot(moveX, moveZ) > 0.05;
-    player.position.x += moveX * stats.speed * dt;
+player.position.x += moveX * stats.speed * dt;
 player.position.z += moveZ * stats.speed * dt;
     if (moving) {
       player.rotation.y = Math.atan2(moveX, moveZ);
@@ -2804,7 +3009,7 @@ player.position.z += moveZ * stats.speed * dt;
 
     attackCooldown -= dt;
     const attackDown = attackHeld || keys[bindings.attack];
-    if ((attackQueued || attackDown) && attackCooldown <= 0) {
+if ((attackQueued || attackDown) && attackCooldown <= 0) {
 attackQueued = false;
       const cd = currentWeapon.cd * stats.cdMul;
       attackCooldown = cd;
@@ -2891,7 +3096,7 @@ const d2 = dx * dx + dz * dz;
       } else if (type === 'elite') {
         e.userData.skillCd -= dt;
 if (e.userData.stun <= 0) {
-          if (d > 2.2 && d > 0.01) {
+if (d > 2.2 && d > 0.01) {
             const sp = e.userData.speed;
             e.position.x += dx / d * sp * dt;
             e.position.z += dz / d * sp * dt;
@@ -2918,8 +3123,7 @@ if (e.userData.stun <= 0) {
           e.rotation.x = Math.sin(idleT * 12 + e.userData.phase) * 0.05;
 }
       }
-
-      resolveObstacleCollision(e.position, (e.userData.hitRadius || 1.2) * 0.45);
+resolveObstacleCollision(e.position, (e.userData.hitRadius || 1.2) * 0.45);
       const hitR = e.userData.hitRadius || 1.2;
       if (d < hitR && hurtCooldown <= 0) {
         damagePlayer(e.userData.damage * 0.45, 0.6, 0.18);
@@ -2969,7 +3173,7 @@ e.userData.barFill.visible = ratio > 0;
       const cx = oldX + sx * t, cz = oldZ + sz * t;
       const dx = ex - cx, dz = ez - cz;
 const hitRadius = u.type === 'elite' ? 0.95 : 0.62;
-      if (dx * dx + dz * dz > hitRadius * hitRadius) continue;
+if (dx * dx + dz * dz > hitRadius * hitRadius) continue;
       u.hp -= a.damage;
       u.hit = 0.16;
       u.hitCrit = a.crit;
@@ -2999,7 +3203,7 @@ const hitRadius = u.type === 'elite' ? 0.95 : 0.62;
       if (hitsObstacle(p.mesh.position, 0.2)) {
         spawnBurst(p.mesh.position.x, p.mesh.position.y, p.mesh.position.z, 'proj', 3, 1.4);
 scene.remove(p.mesh);
-        projectiles.splice(i, 1);
+projectiles.splice(i, 1);
         continue;
       }
 
@@ -3031,7 +3235,7 @@ scene.remove(p.mesh);
         const wdz = player.position.z - w.z;
         const wd = Math.hypot(wdx, wdz);
 if (wd < w.radius + 0.25) {
-          damagePlayer(w.damage, 0.7, 0.3);
+damagePlayer(w.damage, 0.7, 0.3);
         }
         shake = Math.max(shake, 0.36);
         hitStop = Math.max(hitStop, 0.06);
@@ -3060,7 +3264,7 @@ if (wd < w.radius + 0.25) {
       if (hp < stats.maxHp && d < 1.05) {
         hp = Math.min(stats.maxHp, hp + 16);
 spawnBurst(o.mesh.position.x, 0.8, o.mesh.position.z, 'heal', 7, 2.2);
-        sfxHeal();
+sfxHeal();
         scene.remove(o.mesh);
         orbs.splice(i, 1);
         continue;
@@ -3094,7 +3298,7 @@ spawnBurst(o.mesh.position.x, 0.8, o.mesh.position.z, 'heal', 7, 2.2);
 } else {
           gainedExp += 2 + Math.floor(wave * 0.5);
           const key = type === 'fast' ? 'killFast' : (type === 'ranged' ? 'killRanged' : 'killMelee');
-          spawnBurst(ex, 0.9, ez, key, 6, 3.0);
+spawnBurst(ex, 0.9, ez, key, 6, 3.0);
           sfxEnemyDie(type);
           if (hp < stats.maxHp * 0.85 && Math.random() < 0.14) {
             spawnHealOrb(ex, ez);
@@ -3143,7 +3347,7 @@ heartTimer = 0.82;
   /* 冷却按钮 */
   let cdWord, cdNum, cdBg, atkBg;
   if (attackCooldown > 0) {
-    const ratio = Math.min(1, attackCooldown / Math.max(0.01, cdMax));
+const ratio = Math.min(1, attackCooldown / Math.max(0.01, cdMax));
     const deg = Math.ceil(ratio * 60) * 6;
     const bg = `conic-gradient(rgba(0,0,0,.78) ${deg}deg, transparent 0deg)`;
     cdWord = '冷却';
@@ -3165,7 +3369,7 @@ heartTimer = 0.82;
 let vig = hurtFlash * 0.85;
   if (hp / stats.maxHp < 0.35) {
     vig = Math.max(vig, 0.22 + Math.abs(Math.sin(idleT * 5)) * 0.26);
-  }
+}
   const vigText = vig.toFixed(2);
   if (vigText !== lastVig) { vignette.style.opacity = vigText; lastVig = vigText; }
 
@@ -3191,7 +3395,7 @@ weaponPivot.position.set(0, -0.6, 0.06 + a * 0.28);
         torso.rotation.y = -a * 0.12;
       } else {
         armR.rotation.x = -0.25 - a * 0.85;
-        weaponPivot.rotation.x = a * 1.9;
+weaponPivot.rotation.x = a * 1.9;
         weaponPivot.position.set(0, -0.68, 0.06);
         torso.rotation.y = -a * 0.26;
       }
@@ -3220,7 +3424,7 @@ weaponPivot.position.set(0, -0.6, 0.06 + a * 0.28);
 const k = 1 - Math.exp(-18 * realDt);
     camera.position.x += (player.position.x - camera.position.x) * k;
     camera.position.y = 7.5;
-    camera.position.z += (player.position.z + dist - camera.position.z) * k;
+camera.position.z += (player.position.z + dist - camera.position.z) * k;
     camera.lookAt(player.position.x, 0.95, player.position.z);
 
     /* 震动（lookAt 后平移） */
@@ -3246,7 +3450,7 @@ const k = 1 - Math.exp(-18 * realDt);
 if (topText !== lastHudTop) { hudTop.textContent = topText; lastHudTop = topText; }
 
   const hpRatio = Math.max(0, Math.min(1, hp / stats.maxHp));
-  const hpW = Math.round(hpRatio * 100);
+const hpW = Math.round(hpRatio * 100);
   if (hpW !== lastHpW) { hpFill.style.width = hpW + '%'; lastHpW = hpW; }
   let hpColor;
   if (hpRatio < 0.25) hpColor = 'linear-gradient(90deg,#ff5252,#d32f2f)';
@@ -3259,7 +3463,7 @@ if (topText !== lastHudTop) { hudTop.textContent = topText; lastHudTop = topText
 
   const cdText = attackCooldown > 0 ? attackCooldown.toFixed(1) + 's' : '就绪';
   const bottomText =
-    `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · 精英:${eliteState} · v1.3.0`;
+    `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · 精英:${eliteState} · v1.3.4`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
   renderer.render(scene, camera);
