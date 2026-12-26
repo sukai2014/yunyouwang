@@ -587,7 +587,7 @@ function openGame(id, push = true){
   bumpPlay(id);
   updateCardPlays(id);
 
-  playerTitle.textContent = `${g.name} · ${g.version || 'v1.0.0'}`;
+  playerTitle.textContent = `${g.name} · ${g.version || 'v1.3.0'}`;
   const ver = encodeURIComponent(String(g.version || '1').replace(/^v/i, ''));
   const sep = g.path.includes('?') ? '&' : '?';
   frame.src = g.path + sep + 'v=' + ver;
