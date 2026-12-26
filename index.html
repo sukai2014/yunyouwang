@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
 <meta name="description" content="游戏馆：收录可玩小游戏，手机横竖屏即点即玩，进度保存在本机。">
-<title>游戏馆 · v1.3.0</title>
+<title>游戏馆 · v1.3.3</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1016'/%3E%3Cpath d='M32 9 55 32 32 55 9 32Z' fill='%234fc3f7'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z' fill='%230b1016'/%3E%3Cpath d='M32 25 39 32 32 39 25 32Z' fill='%2380e5ff'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0a0f15;
@@ -21,7 +22,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
 body{
   background:
@@ -47,7 +48,7 @@ main,footer{position:relative;z-index:1}
 /* ===== 顶部导航 ===== */
 header{
   position:sticky;top:0;z-index:20;
-  background:rgba(10,15,21,.78);
+background:rgba(10,15,21,.78);
   backdrop-filter:blur(14px) saturate(150%);
   -webkit-backdrop-filter:blur(14px) saturate(150%);
   border-bottom:1px solid var(--line);
@@ -101,10 +102,17 @@ header::after{
 }
 .sec-head h2::before{
   content:"";width:3px;height:19px;border-radius:2px;
-  background:linear-gradient(180deg,#4fc3f7,rgba(79,195,247,.15));
+background:linear-gradient(180deg,#4fc3f7,rgba(79,195,247,.15));
   box-shadow:0 0 12px rgba(79,195,247,.7);
 }
 .sec-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.clearStats{
+  flex:0 0 auto;padding:6px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  color:var(--muted);font-size:12px;font-family:inherit;line-height:1.2;
+  transition:border-color .15s,color .15s;
+}
+.clearStats:hover{border-color:rgba(255,82,82,.55);color:#ff8a80}
 
 /* ===== 工具栏 ===== */
 .toolbar{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
@@ -120,7 +128,7 @@ header::after{
 }
 .search input::placeholder{color:var(--muted)}
 .search input:focus{
-  background:rgba(255,255,255,.07);
+background:rgba(255,255,255,.07);
   border-color:rgba(79,195,247,.55);
   box-shadow:0 0 0 3px rgba(79,195,247,.14),0 0 22px -6px rgba(79,195,247,.5);
 }
@@ -146,7 +154,7 @@ header::after{
   font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;
   cursor:pointer;font-family:inherit;
   background:rgba(255,255,255,.05);
-  color:var(--muted);
+color:var(--muted);
   border:1px solid var(--line);
   transition:background .16s,color .16s,border-color .16s,box-shadow .16s;
   user-select:none;
@@ -173,7 +181,7 @@ header::after{
   border:1px solid var(--line);
   box-shadow:0 2px 10px rgba(0,0,0,.28);
   transition:transform .2s cubic-bezier(.22,1,.36,1),
-             border-color .2s,box-shadow .2s;
+border-color .2s,box-shadow .2s;
 }
 .card.enter{
   animation:cardIn .55s cubic-bezier(.22,1,.36,1) backwards;
@@ -206,7 +214,7 @@ header::after{
 /* ===== 封面 ===== */
 .cover{
   position:relative;height:132px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
+display:flex;align-items:center;justify-content:center;
   border-bottom:1px solid var(--line);
   background:
     radial-gradient(circle at 50% 46%,rgba(var(--accent,79,195,247),.30),transparent 64%),
@@ -352,7 +360,7 @@ footer{
 
 /* ===== 移动端 ===== */
 @media (max-width:560px){
-  .hero{padding:30px 0 18px}
+.hero{padding:30px 0 18px}
   .hero p{font-size:14px}
   .navRight small{display:none}
   .grid{grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:11px}
@@ -394,11 +402,12 @@ footer{
       <h2>全部游戏</h2>
       <p id="gameCount"></p>
     </div>
+<button id="clearStatsBtn" class="clearStats" type="button" hidden>清零统计</button>
   </div>
 
   <div class="toolbar">
     <div class="search">
-      <input id="searchInput" type="search" placeholder="搜索游戏名、标签或描述…" autocomplete="off" aria-label="搜索游戏">
+      <input id="searchInput" type="search" placeholder="搜索游戏名称…" autocomplete="off" aria-label="搜索游戏">
       <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
       </svg>
@@ -416,7 +425,7 @@ footer{
     <div class="emptyIcon">🎮</div>
     <p>没有找到匹配的游戏</p>
     <button class="pbtn" id="resetFilter" type="button">清除筛选</button>
-  </div>
+</div>
 </main>
 
 <footer class="wrap" id="footer"></footer>
@@ -430,14 +439,14 @@ footer{
     </div>
   </div>
   <div class="frameWrap">
-    <iframe id="frame" allowfullscreen allow="fullscreen; accelerometer; gyroscope; autoplay"></iframe>
+    <iframe id="frame" allowfullscreen allow="fullscreen; accelerometer; gyroscope; autoplay" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads"></iframe>
     <div class="loading"><span class="spinner"></span>加载中…</div>
   </div>
 </div>
 
 <script>
 /* ===== 版本配置：以后更新改这里 ===== */
-const SITE_VERSION = 'v1.3.0';
+const SITE_VERSION = 'v1.3.3';
 const SITE_UPDATED = '2026-12-26';
 
 /* 每张卡片的强调色（RGB 三元组），循环使用，让列表更有层次 */
@@ -453,12 +462,12 @@ const ACCENTS = [
 /* ===== 游戏清单：加新游戏在这里加一项 ===== */
 const GAMES = [
   {
-    id: 'dungeon',
+id: 'dungeon',
     name: '深渊守卫',
-    version: 'v1.3.0',
-    desc: '3D 动作肉鸽：扇形攻击、武器切换、波次关卡、精英怪与升级三选一。',
+    version: 'v1.3.3',
+    desc: '3D 动作肉鸽：10 张独立地图、剑锤矛弓四种武器、双武器背包、波次关卡、精英怪与升级三选一。',
     icon: '⚔️',
-    tags: ['3D', '动作', '肉鸽', '手机'],
+    tags: ['3D', '肉鸽'],
     path: 'games/dungeon/index.html'
   }
 ];
@@ -505,6 +514,25 @@ function bumpPlay(id){
   saveStats(s);
 }
 
+/* 游戏在真正开局时通过 postMessage 上报，比“点开卡片”更接近“玩了几次” */
+window.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'yunyouwang:play' || !GAMES.some(g => g.id === d.game)) return;
+  bumpPlay(d.game);
+  updateCardPlays(d.game);
+  refreshStatsLine();
+});
+function refreshStatsLine(){
+  const stats = loadStats();
+  const totalPlays = Object.values(stats).reduce((a, b) => a + (b.plays || 0), 0);
+const list = getFiltered();
+  gameCount.textContent = list.length === GAMES.length
+    ? `共 ${GAMES.length} 款 · 累计游玩 ${totalPlays} 次`
+    : `显示 ${list.length} / ${GAMES.length} 款`;
+  const btn = document.getElementById('clearStatsBtn');
+  if (btn) btn.hidden = totalPlays <= 0;
+}
+
 function getTags(){
   const tags = ['全部'];
   GAMES.forEach(g => (g.tags || []).forEach(t => { if (!tags.includes(t)) tags.push(t); }));
@@ -521,7 +549,7 @@ function getFiltered(){
   const k = keyword.trim().toLowerCase();
   return GAMES.filter(g => {
     const tagOk = activeTag === '全部' || (g.tags || []).includes(activeTag);
-    const kwOk = !k || [g.name, g.desc, ...(g.tags || [])].join(' ').toLowerCase().includes(k);
+    const kwOk = !k || g.name.toLowerCase().includes(k);
     return tagOk && kwOk;
   });
 }
@@ -530,10 +558,11 @@ function renderGames(){
   const stats = loadStats();
   const list = getFiltered();
   const totalPlays = Object.values(stats).reduce((a, b) => a + (b.plays || 0), 0);
-
-  gameCount.textContent = list.length === GAMES.length
+gameCount.textContent = list.length === GAMES.length
     ? `共 ${GAMES.length} 款 · 累计游玩 ${totalPlays} 次`
     : `显示 ${list.length} / ${GAMES.length} 款`;
+  const clearBtn = document.getElementById('clearStatsBtn');
+  if (clearBtn) clearBtn.hidden = totalPlays <= 0;
 
   if (!list.length){
     grid.innerHTML = '';
@@ -554,10 +583,10 @@ function renderGames(){
                style="--i:${i};--accent:${accent}">
         <div class="cover">
           <span class="icon">${escapeHtml(g.icon || '🎮')}</span>
-          <span class="badge">${escapeHtml(g.version || 'v1.3.0')}</span>
+          <span class="badge">${escapeHtml(g.version || 'v1.3.3')}</span>
         </div>
         <div class="body">
-          <h3>${escapeHtml(g.name)}</h3>
+<h3>${escapeHtml(g.name)}</h3>
           <p class="desc">${escapeHtml(g.desc || '')}</p>
           <div class="tags">${(g.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
           <div class="meta">
@@ -580,15 +609,16 @@ function updateCardPlays(id){
   if (el) el.textContent = `已玩 ${s.plays} 次`;
 }
 
+let currentGameId = null;
 function openGame(id, push = true){
   const g = GAMES.find(x => x.id === id);
   if (!g) return;
+  /* 同一游戏重复点击（连点、双击）不再堆历史记录 */
+  if (player.classList.contains('show') && currentGameId === id) return;
+  currentGameId = id;
 
-  bumpPlay(id);
-  updateCardPlays(id);
-
-  playerTitle.textContent = `${g.name} · ${g.version || 'v1.3.0'}`;
-  const ver = encodeURIComponent(String(g.version || '1').replace(/^v/i, ''));
+  playerTitle.textContent = `${g.name} · ${g.version || 'v1.3.3'}`;
+const ver = encodeURIComponent(String(g.version || '1').replace(/^v/i, ''));
   const sep = g.path.includes('?') ? '&' : '?';
   frame.src = g.path + sep + 'v=' + ver;
 
@@ -607,12 +637,21 @@ function closeGame(fromPopstate = false){
   player.classList.remove('loading');
   frame.src = 'about:blank';
   document.body.style.overflow = '';
+  currentGameId = null;
+
+  const stripHash = () => {
+    if (location.hash.startsWith('#play=')){
+      try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    }
+  };
 
   if (!fromPopstate){
     if (history.state && history.state.game){
       try { history.back(); } catch(e){}
-    } else if (location.hash.startsWith('#play=')){
-      try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+      /* 兜底：返回后若地址栏仍带 #play=，清掉，避免刷新又自动进游戏 */
+      setTimeout(stripHash, 0);
+} else {
+      stripHash();
     }
   }
 }
@@ -648,6 +687,12 @@ clearSearch.addEventListener('click', () => {
   keyword = '';
   clearSearch.hidden = true;
   searchInput.focus();
+  renderGames();
+});
+
+document.getElementById('clearStatsBtn').addEventListener('click', () => {
+  if (!confirm('确定清零所有游戏的游玩次数？这个操作只影响本机统计，不影响游戏存档。')) return;
+saveStats({});
   renderGames();
 });
 
