@@ -280,10 +280,25 @@ function renderPolicy() {
 
   var draft = (S && S.polDraft) || [];
   if (!draft.length) {
-    dr.innerHTML = '<div class="rHd">草案</div><div class="polEmpty">本回合没有新草案 · 每 10 回合来一次</div>';
+    var curT = S ? S.turn : 1;
+    var nextT = (Math.floor(curT / 10) + 1) * 10;
+    dr.innerHTML =
+      '<div class="rHd">草案 · 第 ' + nextT + ' 回合（还有 ' + (nextT - curT) + ' 回合）</div>' +
+      '<div class="polEmpty">' +
+      (own.length >= POL_MAX ? '已选满 ' + POL_MAX + ' 项，要等旧的到期才会换' :
+        '草案到手后从三项里挑一项，花钱颁布，本局一直有效') + '</div>' +
+      '<div class="rHd">政策总览 · 共 ' + POLS.length + ' 项</div><div class="polCards">' +
+      POLS.map(function (p) {
+        var got = own.indexOf(p.id) >= 0;
+        return '<div class="polCard' + (got ? '' : ' dim') + '">' +
+          '<div class="pcTop"><span class="pcTag">' + p.tag + '</span><b>' + p.name + '</b></div>' +
+          '<div class="pcDesc">' + esc(p.desc) + '</div>' +
+          '<button class="pcBuy" disabled>' + p.cost + '✦' + (got ? ' · 已生效' : ' · 等草案') +
+          '</button></div>';
+      }).join('') + '</div>';
     return;
   }
-  dr.innerHTML = '<div class="rHd">草案 · 三选一（最多同时 3 项）</div><div class="polCards">' +
+  dr.innerHTML = '<div class="rHd">草案 · 三选一（金币 ✦' + (me ? me.gold : 0) + ' · 最多同时 ' + POL_MAX + ' 项）</div><div class="polCards">' +
     draft.map(function (id) {
       var p = null;
       POLS.forEach(function (x) { if (x.id === id) p = x; });
@@ -308,7 +323,10 @@ function renderTech() {
   if (!box) return;
   var own = (S && S.tech) || [];
   var me = S ? S.factions[0] : null;
-  box.innerHTML = TECH_BRANCHES.map(function (br) {
+  box.innerHTML = '<div class="rHd" style="grid-column:1/-1;margin:0 0 6px">金币 ✦' +
+    (me ? me.gold : 0) + ' · 物资 ⚙' + (me ? (me.mat || 0) : 0) +
+    ' · 已研成 ' + own.length + '/' + TECHS.length + '</div>' +
+    TECH_BRANCHES.map(function (br) {
     var list = TECHS.filter(function (t) { return t.br === br; });
     return '<div class="techCol"><div class="tchHd">' + br + '</div>' +
       list.map(function (t, i) {
@@ -380,10 +398,20 @@ function optFmt(s, v) {
   if (s.k === 'uiScale' || s.k === 'zoomSense') return v.toFixed(2) + '×';
   return String(v);
 }
+var OPT_PRESETS = [
+  { n: '省电', v: { q: 0, fps: 30, grid: false, halo: false, wave: false, fx: false, fxSpeed: 0.6, dots: false, showGen: true } },
+  { n: '标准', v: { q: 1, fps: 60, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true } },
+  { n: '高清', v: { q: 2, fps: 0, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true } },
+  { n: '静音', v: { sfx: false, vol: 0, vib: false } }
+];
 function renderOpts() {
   var box = document.getElementById('optRows');
   if (!box) return;
   var html = '';
+  html += '<div class="optRow"><div class="optN">快捷预设<em>一键改一组，之后照样能逐项微调</em></div>' +
+    '<div class="optSeg">' + OPT_PRESETS.map(function (p, i) {
+      return '<button data-preset="' + i + '">' + p.n + '</button>';
+    }).join('') + '</div></div>';
   OPT_SPEC.forEach(function (s) {
     if (s.g) { html += '<div class="optGrp">' + s.g + '</div>'; return; }
     var val = OPTS[s.k];
@@ -406,6 +434,15 @@ function renderOpts() {
     '<button class="optReset" id="optReset">恢复默认</button></div>';
   box.innerHTML = html;
 
+  Array.prototype.forEach.call(box.querySelectorAll('button[data-preset]'), function (b) {
+    b.onclick = function () {
+      var p = OPT_PRESETS[parseInt(b.getAttribute('data-preset'), 10)];
+      if (!p) return;
+      Object.keys(p.v).forEach(function (k) { OPTS[k] = p.v[k]; });
+      saveOpts(); applyUiOpts(); bgSig = ''; renderOpts(); syncAll();
+      toast('已切到「' + p.n + '」预设', '#8dffb8'); sfx('coin'); haptic(8);
+    };
+  });
   Array.prototype.forEach.call(box.querySelectorAll('button[data-k]'), function (b) {
     b.onclick = function () {
       var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
