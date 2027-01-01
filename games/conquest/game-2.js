@@ -108,7 +108,7 @@ function gameOver(win, capital) {
   clearSave();
   var mine = 0;
   S.provs.forEach(function (p) { if (p.owner === S.factions[0].id) mine++; });
-  document.getElementById('overTitle').textContent = win ? '统一天下' : '王城陷落';
+  document.getElementById('overTitle').textContent = win ? '统一天下' : '王城陥落';
   document.getElementById('overTitle').className = win ? 'win' : 'lose';
   document.getElementById('overSub').textContent = win
     ? '你用 ' + S.turn + ' 回合征服了全部势力'
@@ -348,7 +348,7 @@ function aiPlay(facId) {
     /* 王城防守更硬：AI 要压倒性优势才敢碰 */
     var persona = PERSONA_OF(F);
     var need = best && best.capitalOf ? 1.38 + persona.dAggro : Math.max(F.aggro + persona.dAggro, 1.2);
-    /* 围攻：地盘够大就硬啃工事/王城，用命换工事等级 */
+    /* 围攻：地盘够大就硬啥工事/王城，用命换工事等级 */
     var siege = best && ((best.works || 0) > 0 || best.capitalOf) &&
       mine.length >= 10 && bestR >= 0.5 && Math.random() < 0.5;
     if (best && (bestR >= need || siege) && budget > 0) {
@@ -453,14 +453,75 @@ function toast(msg, color) {
   setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1600);
 }
 
-function hexPath(cx, cy, s) {
-  ctx.beginPath();
+function hexPathOn(c, cx, cy, s) {
+  c.beginPath();
   for (var i = 0; i < 6; i++) {
     var a = Math.PI / 3 * i;
     var px = cx + s * Math.cos(a), py = cy + s * Math.sin(a);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
   }
-  ctx.closePath();
+  c.closePath();
+}
+function hexPath(cx, cy, s) { hexPathOn(ctx, cx, cy, s); }
+
+/* 底图（网格 + 海洋 + 氛围光）只在尺寸或海洋变化时重画一次，之后每帧直接贴图 */
+var bgCv = null, bgSig = '';
+function paintBase(g) {
+  g.setTransform(SX, 0, 0, SY, 0, 0);
+  g.clearRect(0, 0, MAPW, MAPH);
+  g.fillStyle = '#060e0a';
+  g.fillRect(0, 0, MAPW, MAPH);
+
+  /* 战术网格 */
+  g.strokeStyle = 'rgba(62,224,127,.05)';
+  g.lineWidth = 1;
+  for (var gx = 0; gx <= MAPW; gx += 24) {
+    g.beginPath(); g.moveTo(gx + .5, 0); g.lineTo(gx + .5, MAPH); g.stroke();
+  }
+  for (var gy = 0; gy <= MAPH; gy += 24) {
+    g.beginPath(); g.moveTo(0, gy + .5); g.lineTo(MAPW, gy + .5); g.stroke();
+  }
+
+  if (S) {
+    /* 外圈海洋 */
+    var seaCells = S.sea || [];
+    for (var sc = 0; sc < seaCells.length; sc++) {
+      var sp = ax2px(seaCells[sc].q, seaCells[sc].r);
+      hexPathOn(g, sp.x, sp.y, T.s * 0.97);
+      g.fillStyle = 'rgba(20,58,84,.62)';
+      g.fill();
+      g.strokeStyle = 'rgba(96,186,214,.22)';
+      g.lineWidth = 1.1;
+      g.stroke();
+      g.strokeStyle = 'rgba(120,206,230,.20)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(sp.x - T.s * 0.28, sp.y + T.s * 0.06);
+      g.quadraticCurveTo(sp.x - T.s * 0.1, sp.y - T.s * 0.1, sp.x + T.s * 0.06, sp.y + T.s * 0.06);
+      g.quadraticCurveTo(sp.x + T.s * 0.2, sp.y + T.s * 0.2, sp.x + T.s * 0.3, sp.y + T.s * 0.04);
+      g.stroke();
+    }
+  }
+
+  /* 氛围光 */
+  var rg = g.createRadialGradient(CX, CY, 20, CX, CY, 320);
+  rg.addColorStop(0, 'rgba(62,224,127,.08)');
+  rg.addColorStop(1, 'rgba(62,224,127,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, MAPW, MAPH);
+}
+function baseCanvas() {
+  var sig = cvs.width + 'x' + cvs.height + '|' + (S
+    ? (S.radius + ':' + (S.sea ? S.sea.length : 0) + ':' + (S.sea && S.sea[0] ? S.sea[0].q + ',' + S.sea[0].r : ''))
+    : 'none');
+  if (bgCv && bgSig === sig) return bgCv;
+  var cv = document.createElement('canvas');
+  cv.width = Math.max(1, cvs.width);
+  cv.height = Math.max(1, cvs.height);
+  paintBase(cv.getContext('2d'));
+  bgCv = cv;
+  bgSig = sig;
+  return cv;
 }
 
 function drawTerrainMark(p, x, y, s) {
@@ -521,49 +582,13 @@ function drawTerrainMark(p, x, y, s) {
 
 function draw() {
   pulse += 0.05;
+  /* 贴底图（缓存），再叠动态层 */
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.drawImage(baseCanvas(), 0, 0);
   ctx.setTransform(SX, 0, 0, SY, 0, 0);
-  ctx.clearRect(0, 0, MAPW, MAPH);
-  ctx.fillStyle = '#060e0a';
-  ctx.fillRect(0, 0, MAPW, MAPH);
-
-  /* 战术网格 */
-  ctx.strokeStyle = 'rgba(62,224,127,.05)';
-  ctx.lineWidth = 1;
-  for (var gx = 0; gx <= MAPW; gx += 24) {
-    ctx.beginPath(); ctx.moveTo(gx + .5, 0); ctx.lineTo(gx + .5, MAPH); ctx.stroke();
-  }
-  for (var gy = 0; gy <= MAPH; gy += 24) {
-    ctx.beginPath(); ctx.moveTo(0, gy + .5); ctx.lineTo(MAPW, gy + .5); ctx.stroke();
-  }
 
   if (!S) return;
-
-  /* 外圈海洋 */
-  var seaCells = S.sea || [];
-  for (var sc = 0; sc < seaCells.length; sc++) {
-    var sp = ax2px(seaCells[sc].q, seaCells[sc].r);
-    hexPath(sp.x, sp.y, T.s * 0.97);
-    ctx.fillStyle = 'rgba(20,58,84,.62)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(96,186,214,.22)';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-    /* 一道水纹 */
-    ctx.strokeStyle = 'rgba(120,206,230,.20)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(sp.x - T.s * 0.28, sp.y + T.s * 0.06);
-    ctx.quadraticCurveTo(sp.x - T.s * 0.1, sp.y - T.s * 0.1, sp.x + T.s * 0.06, sp.y + T.s * 0.06);
-    ctx.quadraticCurveTo(sp.x + T.s * 0.2, sp.y + T.s * 0.2, sp.x + T.s * 0.3, sp.y + T.s * 0.04);
-    ctx.stroke();
-  }
-
-  /* 氛围光 */
-  var g = ctx.createRadialGradient(CX, CY, 20, CX, CY, 320);
-  g.addColorStop(0, 'rgba(62,224,127,.08)');
-  g.addColorStop(1, 'rgba(62,224,127,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, MAPW, MAPH);
 
   var sel = S.sel ? S.provs.filter(function (p) { return p.id === S.sel; })[0] : null;
   var nbs = sel ? neighbors(sel) : [];
@@ -620,10 +645,11 @@ function draw() {
       ctx.save();
       var pr = 0.5 + 0.5 * Math.sin(pulse * 1.6);
       hexPath(x, y, s * (0.94 + 0.03 * pr));
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 4.6;
+      ctx.strokeStyle = rgba(c, 0.22);
+      ctx.stroke();
+      ctx.lineWidth = 2.2;
       ctx.strokeStyle = '#8dffb8';
-      ctx.shadowColor = c;
-      ctx.shadowBlur = 12;
       ctx.stroke();
       ctx.restore();
     } else if (nbs.indexOf(p) >= 0) {
