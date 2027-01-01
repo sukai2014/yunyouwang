@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
 <meta name="description" content="游戏馆：收录可玩小游戏，手机横竖屏即点即玩，进度保存在本机。">
-<title>游戏馆 · v1.3.6</title>
+<title>游戏馆 · v1.3.7</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1016'/%3E%3Cpath d='M32 9 55 32 32 55 9 32Z' fill='%234fc3f7'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z' fill='%230b1016'/%3E%3Cpath d='M32 25 39 32 32 39 25 32Z' fill='%2380e5ff'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -446,7 +446,7 @@ footer{
 
 <script>
 /* ===== 版本配置：以后更新改这里 ===== */
-const SITE_VERSION = 'v1.3.6';
+const SITE_VERSION = 'v1.3.7';
 const SITE_UPDATED = '2027-01-02';
 
 /* 每张卡片的强调色（RGB 三元组），循环使用，让列表更有层次 */
@@ -473,7 +473,7 @@ id: 'dungeon',
   {
     id: 'conquest',
     name: '铁与旗 · 极简征服',
-    version: 'v1.6.0',
+    version: 'v1.6.1',
     desc: '六边形回合制战略：三档地图 19–61 省、六种地形与粮草、城市建筑人口物资、堑壕堡垒要塞、修路越省、市场买卖、季节围城与随机事件；横竖屏自适应，支持键盘快捷键。',
     icon: '🚩',
     tags: ['策略', '回合制'],
@@ -504,7 +504,7 @@ let hasAnimated = false;
 
 function escapeHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
-    { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+    { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]
   ));
 }
 
