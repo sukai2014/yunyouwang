@@ -179,6 +179,18 @@ function newTurn2() {
 var _endTurn = window.endTurn;
 function endTurn2() {
   if (!S || S.over || S.phase !== 'player') return;
+  if (OPTS.confirmEnd && !window.__endArm) {
+    var idle = 0;
+    S.provs.forEach(function (p) {
+      if (p.owner === S.factions[0].id && !p.acted && p.troops > 0) idle++;
+    });
+    window.__endArm = true;
+    toast(idle ? ('还有 ' + idle + ' 个省没动 · 再点一次结束回合') : '再点一次结束回合', '#ffbe3d');
+    sfx('open'); haptic(12);
+    setTimeout(function () { window.__endArm = false; }, 2600);
+    return;
+  }
+  window.__endArm = false;
   sfx('turn'); haptic(10);
   closeAllPanels();
   _endTurn();
@@ -238,12 +250,52 @@ function buyTech(id) {
 }
 
 /* ---------- 面板：政策 / 科技 / 设置 ---------- */
+/* 三个全屏界面顶部常驻切换条：政策 / 科技 / 设置 一键互跳，右侧 ✕ 回战场 */
+function ensureTabs() {
+  var TABS = [['policy', '政策'], ['tech', '科技'], ['opts', '设置']];
+  TABS.forEach(function (cur) {
+    var el = document.getElementById(cur[0]);
+    if (!el) return;
+    var old = el.querySelector('.ovTabs');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var bar = document.createElement('div');
+    bar.className = 'ovTabs';
+    bar.setAttribute('style', 'position:sticky;top:0;z-index:3;display:flex;gap:6px;' +
+      'margin:-4px 0 10px;padding:4px 0 8px;' +
+      'background:linear-gradient(180deg,#060d0a 76%,rgba(6,13,10,0))');
+    var h = '';
+    TABS.forEach(function (t) {
+      var on = t[0] === cur[0];
+      h += '<button data-tab="' + t[0] + '" type="button" style="flex:1 1 0;height:31px;' +
+        'border-radius:2px;cursor:pointer;font:800 10.5px/1 inherit;letter-spacing:.12em;' +
+        'border:1px solid ' + (on ? 'rgba(62,224,127,.55)' : 'rgba(255,255,255,.12)') + ';' +
+        'background:' + (on ? 'rgba(62,224,127,.16)' : 'rgba(255,255,255,.035)') + ';' +
+        'color:' + (on ? '#c8f7dd' : '#8fa9a0') + '">' + t[1] + '</button>';
+    });
+    h += '<button data-tab="close" type="button" style="flex:0 0 auto;width:46px;height:31px;' +
+      'border-radius:2px;cursor:pointer;font:800 12px/1 inherit;' +
+      'border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);' +
+      'color:#8fa9a0">✕</button>';
+    bar.innerHTML = h;
+    el.insertBefore(bar, el.firstChild);
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-tab]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-tab');
+        if (k === 'close') { closeAllPanels(); sfx('tap'); return; }
+        if (k === 'policy') { openPolicy(); return; }
+        if (k === 'tech') { openTech(); return; }
+        openOpts();
+      };
+    });
+  });
+}
 function showPanel(id) {
   var el = document.getElementById(id);
   if (!el) return;
   closeAllPanels();
   el.classList.add('show');
   el.scrollTop = 0;
+  ensureTabs();
   sfx('open');
   document.body.classList.add('panel-open');
 }
@@ -293,8 +345,9 @@ function renderPolicy() {
         return '<div class="polCard' + (got ? '' : ' dim') + '">' +
           '<div class="pcTop"><span class="pcTag">' + p.tag + '</span><b>' + p.name + '</b></div>' +
           '<div class="pcDesc">' + esc(p.desc) + '</div>' +
-          '<button class="pcBuy" disabled>' + p.cost + '✦' + (got ? ' · 已生效' : ' · 等草案') +
-          '</button></div>';
+          '<div style="font:800 9.5px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;' +
+          'color:' + (got ? '#8dffb8' : '#ffd54f') + ';margin-top:4px">' + p.cost + '✦' +
+          (got ? ' · 已生效' : ' · 等草案') + '</div></div>';
       }).join('') + '</div>';
     return;
   }
@@ -355,6 +408,23 @@ function techName(id) {
 
 /* ---------- 设置 ---------- */
 /* ---------- 设置（可调项都在这里，逐条生效） ---------- */
+/* 扩展设置项的默认值与持久化（game-4a 的 loadOpts 只认它自己那批键） */
+var OPT_EXT = {
+  edgeW: 1, foeEdge: true, selPulse: true, hpBar: false,
+  confirmEnd: false, bigBtns: false, wake: false
+};
+(function () {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(OPT_KEY) || 'null'); } catch (e) { saved = null; }
+  Object.keys(OPT_EXT).forEach(function (k) {
+    var d = OPT_EXT[k];
+    if (typeof OPTS[k] !== typeof d) OPTS[k] = d;
+    if (saved && typeof saved[k] === typeof d) {
+      OPTS[k] = (typeof d === 'number')
+        ? Math.max(k === 'edgeW' ? 1 : 0, Math.min(3, saved[k])) : saved[k];
+    }
+  });
+})();
 var OPT_DEF = JSON.parse(JSON.stringify(OPTS));
 var OPT_SPEC = [
   { g: '画面 · 性能' },
@@ -367,6 +437,10 @@ var OPT_SPEC = [
   { k: 'showGen', t: '将领星标', h: '将领驻地画金色五角星', seg: [[true, '开'], [false, '关']], bool: 1 },
   { k: 'fx', t: '动画特效', h: '攻击环、飘字；关掉最省电', seg: [[true, '开'], [false, '关']], bool: 1 },
   { k: 'fxSpeed', t: '特效速度', h: '飘字与光环的快慢', seg: [[0.6, '慢'], [1, '标准'], [1.6, '快']] },
+  { k: 'edgeW', t: '边界粗细', h: '省界描边的粗细', seg: [[1, '细'], [1.8, '粗'], [2.6, '很粗']] },
+  { k: 'foeEdge', t: '敌境描红', h: '敌方省界加一圈红线，战场上分得快', seg: [[true, '开'], [false, '关']], bool: 1 },
+  { k: 'selPulse', t: '选中呼吸', h: '选中省外圈缓缓明灭', seg: [[true, '开'], [false, '关']], bool: 1 },
+  { k: 'hpBar', t: '兵力条', h: '数字下方按满编比例画一条色条', seg: [[true, '开'], [false, '关']], bool: 1 },
 
   { g: '声音 · 震动' },
   { k: 'vol', t: '总音量', h: '0 即静音', rng: [0, 100, 5], unit: '%' },
@@ -385,11 +459,14 @@ var OPT_SPEC = [
   { k: 'uiScale', t: '界面字号', h: '面板文字整体缩放大', rng: [0.85, 1.3, 0.05], unit: '×' },
   { k: 'hc', t: '高对比文字', h: '户外强光下更清楚', seg: [[true, '开'], [false, '关']], bool: 1 },
   { k: 'tight', t: '紧凑面板', h: '一屏塞更多信息', seg: [[true, '开'], [false, '关']], bool: 1 },
+  { k: 'bigBtns', t: '大按钮', h: '快捷条按钮加高，拇指更好按', seg: [[true, '开'], [false, '关']], bool: 1 },
 
   { g: '流程' },
   { k: 'aiSpeed', t: '敌方推演速度', h: '慢=看得清每步，快=不磨蹭', seg: [[900, '慢'], [520, '标准'], [240, '快']] },
   { k: 'autoSave', t: '自动存档', h: '每步写本机；关掉只靠手动槽位', seg: [[true, '开'], [false, '关']], bool: 1 },
-  { k: 'turnToast', t: '回合提示', h: '每回合开头弹季节条', seg: [[true, '开'], [false, '关']], bool: 1 }
+  { k: 'turnToast', t: '回合提示', h: '每回合开头弹季节条', seg: [[true, '开'], [false, '关']], bool: 1 },
+  { k: 'confirmEnd', t: '结束回合确认', h: '还有省没动时，要点两下才过回合', seg: [[true, '开'], [false, '关']], bool: 1 },
+  { k: 'wake', t: '屏幕常亮', h: '玩时不自动熄屏（需浏览器支持）', seg: [[true, '开'], [false, '关']], bool: 1 }
 ];
 function optFmt(s, v) {
   if (s.k === 'vol') return v + '%';
@@ -399,9 +476,9 @@ function optFmt(s, v) {
   return String(v);
 }
 var OPT_PRESETS = [
-  { n: '省电', v: { q: 0, fps: 30, grid: false, halo: false, wave: false, fx: false, fxSpeed: 0.6, dots: false, showGen: true } },
-  { n: '标准', v: { q: 1, fps: 60, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true } },
-  { n: '高清', v: { q: 2, fps: 0, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true } },
+  { n: '省电', v: { q: 0, fps: 30, grid: false, halo: false, wave: false, fx: false, fxSpeed: 0.6, dots: false, showGen: true, edgeW: 1, foeEdge: false, selPulse: false, hpBar: false } },
+  { n: '标准', v: { q: 1, fps: 60, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true, edgeW: 1, foeEdge: true, selPulse: true, hpBar: false } },
+  { n: '高清', v: { q: 2, fps: 0, grid: true, halo: true, wave: true, fx: true, fxSpeed: 1, dots: true, showGen: true, edgeW: 1.8, foeEdge: true, selPulse: true, hpBar: true } },
   { n: '静音', v: { sfx: false, vol: 0, vib: false } }
 ];
 function renderOpts() {
@@ -474,5 +551,117 @@ function renderOpts() {
     toast('设置已恢复默认', '#8dffb8');
   };
 }
+
+/* ---------- 地图叠加层：边界粗细 / 敌境描红 / 兵力条 / 选中呼吸 ---------- */
+function drawExtra() {
+  if (typeof S === 'undefined' || !S || !S.provs || !S.factions) return;
+  if (typeof VIEW === 'undefined' || typeof T === 'undefined' || !ctx) return;
+  var meId = S.factions[0].id;
+  var s = T.s;
+  var z = VIEW.z || 1;
+  var now = (window.performance && performance.now) ? performance.now() : Date.now();
+  var ew = (typeof OPTS.edgeW === 'number' && OPTS.edgeW > 1) ? OPTS.edgeW : 0;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  for (var i = 0; i < S.provs.length; i++) {
+    var p = S.provs[i];
+    if (!p || !p.pos) continue;
+    var x = p.pos.x, y = p.pos.y;
+    var c = colorOf(p.owner);
+    var base = p.capitalOf ? 3 : (p.owner === 'neutral' ? 1.4 : 2.1);
+    if (ew) {
+      hexPath(x, y, s * 0.94);
+      ctx.lineWidth = base * ew;
+      ctx.strokeStyle = p.owner === 'neutral' ? 'rgba(122,180,150,.34)' : rgba(c, p.capitalOf ? 1 : 0.92);
+      ctx.stroke();
+    }
+    if (OPTS.foeEdge && p.owner !== 'neutral' && p.owner !== meId) {
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = Math.max(1.6, base * 0.9);
+      ctx.strokeStyle = 'rgba(255,88,88,.92)';
+      hexPath(x, y, s * 0.94);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (OPTS.hpBar && p.owner !== 'neutral' && p.troops > 0) {
+      var cap = troopCap(p) || 1;
+      var u = comp(p);
+      var col = (u.cav >= u.art && u.cav >= u.inf) ? '#ffd54f' : ((u.art >= u.inf) ? '#ffbe3d' : '#4fc3f7');
+      var w = Math.max(3, s * 0.78 * Math.min(1, p.troops / cap));
+      ctx.save();
+      ctx.fillStyle = 'rgba(2,8,5,.62)';
+      ctx.fillRect(x - s * 0.39, y - s * 0.34, s * 0.78, 3);
+      ctx.fillStyle = col;
+      ctx.fillRect(x - s * 0.39, y - s * 0.34, w, 3);
+      ctx.restore();
+    }
+  }
+  if (OPTS.selPulse && S.sel) {
+    var sp = null;
+    for (var j = 0; j < S.provs.length; j++) {
+      if (S.provs[j].id === S.sel) { sp = S.provs[j]; break; }
+    }
+    if (sp && sp.pos) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.12, 0.34 + 0.32 * Math.sin(now / 240));
+      ctx.strokeStyle = '#8dffb8';
+      ctx.lineWidth = Math.max(1.8, 2.2 / Math.max(1, z));
+      hexPath(sp.pos.x, sp.pos.y, s * 1.0);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+/* 等全部脚本就位后，把叠加层挂到主循环用的 draw 上，并把「结束回合」重挂到 v2 流程 */
+setTimeout(function () {
+  try {
+    var eb = document.getElementById('btnEnd');
+    if (eb && typeof window.endTurn === 'function') {
+      eb.onclick = function () { window.endTurn(); };
+    }
+  } catch (e) { /* 忽略 */ }
+  try {
+    if (window.__drawExt || typeof window.draw !== 'function') return;
+    window.__drawExt = 1;
+    var d0 = window.draw;
+    window.draw = function () {
+      var prev = window.lastDraw;
+      d0.apply(null, arguments);
+      if (window.lastDraw === prev) return;   /* 被帧率节流跳过的那一帧不再叠画 */
+      try { drawExtra(); } catch (e2) { /* 忽略 */ }
+    };
+  } catch (e3) { /* 忽略 */ }
+}, 40);
+
+/* ---------- 大按钮 / 屏幕常亮 ---------- */
+var _wl = null;
+function applyWakeLock() {
+  try {
+    if (!navigator.wakeLock) return;
+    if (OPTS.wake && !_wl) {
+      navigator.wakeLock.request('screen').then(function (s2) {
+        _wl = s2;
+        s2.addEventListener('release', function () { _wl = null; });
+      }).catch(function () { /* 忽略 */ });
+    } else if (!OPTS.wake && _wl) {
+      try { _wl.release(); } catch (e) { /* 忽略 */ }
+      _wl = null;
+    }
+  } catch (e) { /* 忽略 */ }
+}
+var _applyUiOpts0 = applyUiOpts;
+applyUiOpts = function () {
+  if (_applyUiOpts0) _applyUiOpts0();
+  try {
+    Array.prototype.forEach.call(document.querySelectorAll('#quick button'), function (b) {
+      b.style.height = OPTS.bigBtns ? '34px' : '';
+      b.style.fontSize = OPTS.bigBtns ? '11px' : '';
+    });
+  } catch (e) { /* 忽略 */ }
+  applyWakeLock();
+};
+
 
 
