@@ -82,7 +82,7 @@ function renderPanel() {
         (pct > 0 ? ' · 剩 <span class="k">' + f.surv + '</span> 兵' : ' · 攻不破，双方减员') +
         (src.capitalOf === me.id ? '<br><span style="color:#ff9ea1">⚠ 王城出兵只剩 1 兵守备，被占即败</span>' : '') +
         '</div>' +
-        '<div class="pHint">打不下也会砸掉对方一级工事（45%），要塞是磨出来的；' +
+        '<div class="pHint">打不下也会砌掉对方一级工事（45%），要塞是磨出来的；' +
         (src.road ? '这条路还能越一省打第三块。' : '修路后可以越一省出击。') + '</div>' +
         '<div class="pRow"><button class="bt" id="actGo">出击</button>' +
         '<button class="bg2" id="actNo">取消</button></div>';
@@ -376,7 +376,7 @@ function buildSetupRows() {
 }
 
 function showSetup() {
-  document.getElementById('setup').style.display = 'flex';
+  document.getElementById('setup').style.display = '';
   document.getElementById('over').classList.remove('show');
   var s = loadSave();
   var btn = document.getElementById('btnContinue');
@@ -438,6 +438,24 @@ document.getElementById('mkClose').onclick = closeMarket;
 document.getElementById('btnExport').onclick = exportReport;
 document.addEventListener('click', function (e) {
   if (e.target && e.target.id === 'actMarket2') openMarket();
+});
+
+/* ---------- 键盘：桌面 / 平板外接键盘 ---------- */
+document.addEventListener('keydown', function (e) {
+  var t = e.target;
+  if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+  var mk = document.getElementById('market'), ru = document.getElementById('rules');
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+    if (S && S.phase === 'player' && !S.over) { e.preventDefault(); endTurn(); }
+  } else if (e.key === 'Escape') {
+    if (mk.classList.contains('show')) { closeMarket(); return; }
+    if (ru.classList.contains('show')) { ru.classList.remove('show'); return; }
+    if (S) { S.sel = null; S.pending = null; S.mode = 'normal'; renderPanel(); }
+  } else if (e.key === 'm' || e.key === 'M') {
+    if (mk.classList.contains('show')) closeMarket(); else openMarket();
+  } else if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+    ru.classList.toggle('show');
+  }
 });
 
 /* ---------- 输入 ---------- */
