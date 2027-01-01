@@ -1,3 +1,4 @@
+
 /* =========================================================
    铁与旗 · 极简征服
    六边形地图 · 回合制扩张 · 抓王城定胜负
@@ -162,12 +163,36 @@ function colorOf(owner) {
 
 /* ---------- 适配 ---------- */
 function fit() {
-  var s = Math.min(window.innerWidth / 360, window.innerHeight / 660);
-  if (!isFinite(s) || s <= 0) s = 1;
-  stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
-  var dpr = Math.min(3, (window.devicePixelRatio || 1) * s);
-  var bw = Math.max(1, Math.round(MAPW * dpr));
-  var bh = Math.max(1, Math.round(MAPH * dpr));
+  var W = window.innerWidth, H = window.innerHeight;
+  var land = (W / H >= 1.06) && W >= 560;
+  var bw, bh;
+  if (land) {
+    /* 横屏：地图在左、指令在右，画布按可用高度铺满 */
+    if (!stage.classList.contains('land')) stage.classList.add('land');
+    var pw = Math.max(300, Math.min(380, Math.round(W * 0.26)));
+    stage.style.setProperty('--panelW', pw + 'px');
+    var availW = Math.max(140, W - pw - 14);
+    var availH = Math.max(140, H - 58);
+    var ch = availH, cw = availH * (MAPW / MAPH);
+    if (cw > availW) { cw = availW; ch = cw * (MAPH / MAPW); }
+    cvs.style.width = Math.round(cw) + 'px';
+    cvs.style.height = Math.round(ch) + 'px';
+    var jo = Math.min(3, Math.max(1.6, window.devicePixelRatio || 1));
+    bw = Math.max(1, Math.round(cw * jo));
+    bh = Math.max(1, Math.round(ch * jo));
+  } else {
+    /* 竖屏：保持 360×686 版心等比缩放 */
+    stage.classList.remove('land');
+    stage.style.removeProperty('--panelW');
+    cvs.style.width = '';
+    cvs.style.height = '';
+    var s = Math.min(W / 360, H / 660);
+    if (!isFinite(s) || s <= 0) s = 1;
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+    var dpr = Math.min(3, (window.devicePixelRatio || 1) * s);
+    bw = Math.max(1, Math.round(MAPW * dpr));
+    bh = Math.max(1, Math.round(MAPH * dpr));
+  }
   if (cvs.width !== bw || cvs.height !== bh) { cvs.width = bw; cvs.height = bh; }
   SX = bw / MAPW; SY = bh / MAPH;
 }
@@ -180,7 +205,7 @@ function buildProvinces(R) {
   T.s = hexSizeFor(R);
   var list = [];
   for (var q = -R; q <= R; q++) {
-    var rlo = Math.max(-R, -q - R), rhi = Math.min(R, -q + R);
+    var rlo = Math.max(-R, -q - R), rhi = Math.min(-R, -q + R);
     for (var r = rlo; r <= rhi; r++) list.push({ q: q, r: r });
   }
   byKey = {};
