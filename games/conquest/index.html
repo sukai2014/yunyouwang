@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<title>铁与旗 · 极简征服 · v1.5.1</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;left:50%;top:50%;width:360px;height:686px;transform-origin:50% 50%;
+  background:
+    radial-gradient(120% 62% at 50% 0%,rgba(30,96,64,.30),transparent 62%),
+    linear-gradient(180deg,#08120e,#050a08 62%,#040807);
+  display:flex;flex-direction:column;overflow:hidden}
+
+/* ===== 顶栏：资源条 ===== */
+#topbar{flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 10px 0 13px;border-bottom:1px solid rgba(62,224,127,.18);position:relative;
+  background:linear-gradient(180deg,rgba(15,38,28,.94),rgba(6,12,10,.55))}
+#topbar:before{content:'';position:absolute;left:0;top:11px;bottom:11px;width:2px;
+  background:#3ee07f;box-shadow:0 0 10px rgba(62,224,127,.7)}
+.tbL{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cap{font:700 8px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.18em;color:#5b8672}
+#turnTxt{font:800 14px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#eafff2}
+#landTxt{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.02em;color:#7d9a8c;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+.tbR{display:flex;align-items:center;gap:4px}
+.gold{display:flex;align-items:center;gap:3px;padding:6px 6px;border-radius:2px;color:#ffbe3d;
+  background:rgba(255,190,61,.09);border:1px solid rgba(255,190,61,.3);
+  font:800 13px/1 ui-monospace,Menlo,monospace}
+.gold i{font-style:normal;font-size:9px;opacity:.9}
+.gold.food{color:#8dffb8;background:rgba(62,224,127,.09);border-color:rgba(62,224,127,.32)}
+.gold.mat{color:#ffd98a;background:rgba(255,190,61,.08);border-color:rgba(255,190,61,.3)}
+#btnRules.ico{width:29px;height:31px;border-radius:2px;border:1px solid rgba(62,224,127,.32);
+  background:rgba(62,224,127,.06);color:#9fe6bf;font:800 13px/1 ui-monospace,Menlo,monospace;
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#btnEnd{height:31px;padding:0 9px;border-radius:2px;border:none;color:#04140c;white-space:nowrap;
+  font:800 11.5px/1 inherit;letter-spacing:.08em;
+  background:linear-gradient(180deg,#4ce88c,#26b866);box-shadow:0 0 14px rgba(62,224,127,.22)}
+#btnEnd[disabled]{background:rgba(255,255,255,.06);color:#58705f;box-shadow:none}
+
+/* ===== 通报条 ===== */
+#toast{position:absolute;left:0;right:0;top:58px;padding:0 10px;z-index:20;pointer-events:none;
+  display:flex;flex-direction:column;gap:4px;align-items:center}
+#toast .ti{font:800 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;padding:5px 9px;
+  border-radius:2px;color:#bfe8d3;background:rgba(6,14,10,.9);
+  border:1px solid rgba(62,224,127,.3);animation:tin .16s ease-out both}
+#toast .ti.out{opacity:0;transition:opacity .4s}
+@keyframes tin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ===== 地图 ===== */
+#map{display:block;width:360px;height:364px;flex:0 0 364px;touch-action:none}
+
+/* ===== 底部：指令面板 ===== */
+#panel{flex:1 1 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid rgba(62,224,127,.2);
+  background:linear-gradient(180deg,rgba(11,22,17,.97),rgba(6,12,10,.99))}
+#panel:before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(62,224,127,.05) 0 1px,transparent 1px 4px)}
+.cmdHead{display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:4px;margin-bottom:6px;border-bottom:1px dashed rgba(62,224,127,.2)}
+.cmdHead .l{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#5b8672}
+.cmdHead .r{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#3f6353}
+.pTitle{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.pName{font-size:15px;font-weight:800;letter-spacing:.04em;color:#f0fff7}
+.pDot{width:8px;height:8px;border-radius:1px;background:var(--c,#3ee07f);flex:0 0 auto;
+  box-shadow:0 0 9px var(--c,#3ee07f)}
+.pTag{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:3px 5px;border-radius:2px;
+  background:rgba(255,190,61,.14);color:#ffbe3d;border:1px solid rgba(255,190,61,.3)}
+.pTag.fort{background:rgba(141,255,184,.12);color:#8dffb8;border-color:rgba(141,255,184,.3)}
+.terra{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
+.bGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5px;margin:0 0 5px}
+.bb{font:700 7.4px/1.2 ui-monospace,Menlo,monospace;padding:4px 0 3px;border-radius:2px;
+  border:1px solid rgba(62,224,127,.26);background:rgba(62,224,127,.06);color:#c8f7dd;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;letter-spacing:.02em}
+.bb b{font-size:7.5px;color:#ffbe3d;font-weight:800}
+.bb .ct{color:#8dffb8}
+.bb:disabled{opacity:.3;cursor:default;filter:grayscale(.4)}
+.bb.work{border-color:rgba(255,190,61,.3);background:rgba(255,190,61,.06);color:#ffe0a3}
+.tchip{font:700 8.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:3px 5px;
+  border-radius:2px;border:1px solid rgba(62,224,127,.28);color:#9fdcbd;background:rgba(62,224,127,.05)}
+.tchip.gran{color:#ffbe3d;border-color:rgba(255,190,61,.34);background:rgba(255,190,61,.07)}
+.stat{display:flex;gap:6px;margin:0 0 7px}
+.stat span{flex:1 1 0;min-width:0;padding:4px 6px;border-radius:2px;display:flex;
+  flex-direction:column;gap:4px;font:700 8.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;
+  color:#6c9683;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.stat b{font:800 15px/1 ui-monospace,Menlo,monospace;color:#eafff2;letter-spacing:0}
+.pHint{font-size:11.5px;line-height:1.6;color:#9db3a8;margin:0 0 7px}
+.pre{font-size:11px;line-height:1.55;color:#b9d3c6;margin:0 0 6px}
+.pre b{font-family:ui-monospace,Menlo,monospace;color:#fff}
+.pre .k{color:#8dffb8;font-family:ui-monospace,Menlo,monospace;font-weight:800}
+.barLab{display:flex;justify-content:space-between;margin-bottom:4px;
+  font:800 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:#7d9a8c}
+.barLab b{color:#eafff2}
+.bar{display:flex;height:7px;border-radius:1px;overflow:hidden;margin:0 0 7px;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.08)}
+.barA{background:linear-gradient(180deg,#4ce88c,#1f9e54)}
+.barD{background:linear-gradient(180deg,#ff7a7e,#a92c31)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:0 0 6px}
+.pFoot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;
+  padding-top:5px;border-top:1px dashed rgba(62,224,127,.16);
+  font:700 8.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#456b58}
+.lgRow{display:flex;align-items:center;gap:5px;min-width:0}
+.lgRow i{width:7px;height:7px;border-radius:1px;background:var(--c,#3ee07f);flex:0 0 auto}
+.lgRow span{font-size:10px;color:#a8c0b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgRow b{font:800 10px/1 ui-monospace,Menlo,monospace;color:#eafff2;margin-left:auto}
+.pRow{display:flex;gap:6px;margin-top:auto}
+.pRow button{flex:1 1 0;height:36px;border-radius:2px;border:none;padding:0;
+  font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.bt{background:linear-gradient(180deg,#4ce88c,#26b866);color:#04140c}
+.bt[disabled]{background:rgba(255,255,255,.05);color:#54685f;border:1px solid rgba(255,255,255,.06)}
+.bg2{background:rgba(62,224,127,.07);color:#bfe8d3;border:1px solid rgba(62,224,127,.3)}
+.bred{background:rgba(255,90,95,.14);color:#ff9ea1;border:1px solid rgba(255,90,95,.4)}
+
+/* ===== 开局：投放终端 ===== */
+#setup{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+  padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;
+  background:
+    radial-gradient(95% 46% at 50% 0%,rgba(30,96,64,.38),transparent 66%),
+    linear-gradient(180deg,#08120e,#050a08 56%,#040807)}
+#setup>*{max-width:100%;min-width:0}
+#flist,#flist .frow,.seg{width:100%}
+.seg button{overflow:hidden}
+#setup .capTop{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;
+  color:#4f7d68;margin:2px 0 9px}
+#setup h1{margin:0 0 7px;font-size:23px;font-weight:900;letter-spacing:3px;color:#f2fff8}
+#setup h1 span{display:block;margin-top:5px;font:700 10px/1 ui-monospace,Menlo,monospace;
+  letter-spacing:.2em;color:#3ee07f}
+#setup .sub{font-size:10.5px;line-height:1.6;color:#7d9a8c;margin:0 0 16px;
+  padding-left:8px;border-left:2px solid rgba(62,224,127,.4)}
+.lbl{display:flex;align-items:center;gap:7px;margin:0 0 7px;
+  font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#6c9683}
+.lbl:before{content:'';width:12px;height:1px;background:rgba(62,224,127,.55);flex:0 0 auto}
+.lbl em{font-style:normal;letter-spacing:.02em;color:#54796a}
+.seg{display:flex;gap:5px;margin-bottom:15px}
+.seg button{flex:1 1 0;min-width:0;padding:9px 2px 8px;border-radius:2px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);
+  color:#a9c2b6;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:12.5px;font-weight:800;letter-spacing:.04em}
+.seg button small{font:400 9px/1.25 ui-monospace,Menlo,monospace;color:#6c9683;
+  text-align:center;word-break:break-all}
+.seg button.on{border-color:#3ee07f;background:rgba(62,224,127,.13);color:#eafff2;
+  box-shadow:0 0 0 1px rgba(62,224,127,.3) inset,0 0 18px rgba(62,224,127,.14)}
+.seg button.on small{color:#3ee07f}
+.counter{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+.counter button{width:34px;height:32px;border-radius:2px;padding:0;line-height:1;cursor:pointer;
+  border:1px solid rgba(62,224,127,.3);background:rgba(62,224,127,.06);color:#c9f0da;
+  font-size:17px;font-weight:800}
+.counter span{font:800 17px/1 ui-monospace,Menlo,monospace;min-width:44px;text-align:center;color:#fff}
+.counter em{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#54796a;font-style:normal}
+#flist{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.frow{display:flex;align-items:center;gap:8px;padding:6px;border-radius:2px;
+  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.sw{width:32px;height:32px;flex:0 0 32px;border-radius:1px;padding:0;cursor:pointer;
+  border:1px solid rgba(255,255,255,.32);background:var(--c,#3ee07f);
+  box-shadow:0 0 12px rgba(0,0,0,.55) inset}
+.frow input{flex:1 1 auto;min-width:0;height:32px;border-radius:1px;padding:0 9px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.38);color:#d6f0e2;
+  font-size:12.5px;font-family:inherit}
+.frow input:focus{outline:none;border-color:rgba(62,224,127,.5)}
+.frow .you{font:700 8.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;padding:4px 6px;
+  border-radius:2px;background:rgba(62,224,127,.16);color:#3ee07f;
+  border:1px solid rgba(62,224,127,.32);flex:0 0 auto}
+.brief{margin-top:auto;padding:9px 10px;border-radius:2px;margin-bottom:12px;
+  border:1px dashed rgba(62,224,127,.22);background:rgba(62,224,127,.035)}
+.brief .bk{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;
+  color:#5b8672;margin-bottom:6px}
+.brief .bl{position:relative;padding-left:10px;font-size:10.5px;line-height:1.7;color:#93ab9e}
+.brief .bl:before{content:'';position:absolute;left:1px;top:7px;width:3px;height:3px;
+  background:#3ee07f;border-radius:0}
+#btnStart{height:46px;border-radius:2px;border:none;margin-top:0;cursor:pointer;
+  font:800 14px/1 inherit;letter-spacing:.12em;color:#04140c;
+  background:linear-gradient(180deg,#4ce88c,#26b866);box-shadow:0 8px 22px rgba(38,184,102,.25)}
+#btnContinue{height:40px;border-radius:2px;cursor:pointer;margin-bottom:8px;
+  border:1px solid rgba(62,224,127,.32);background:rgba(62,224,127,.07);color:#c9f0da;
+  font:700 12px/1 inherit;letter-spacing:.08em}
+#btnContinue[hidden]{display:none}
+.tip{font:400 9.5px/1.5 ui-monospace,Menlo,monospace;color:#54796a;margin:9px 0 2px;text-align:center}
+
+/* ===== 战报 ===== */
+#over{position:absolute;inset:0;z-index:45;display:none;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:6px;padding:16px 16px 18px;
+  text-align:center;overflow-y:auto;
+  background:radial-gradient(90% 60% at 50% 40%,rgba(12,30,22,.995),rgba(3,7,5,.998))}
+#over.show{display:flex}
+#over .mk{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em;color:#5b8672;margin-bottom:3px}
+#over h2{margin:0;font-size:26px;font-weight:900;letter-spacing:4px}
+#over h2.win{color:#3ee07f;text-shadow:0 0 22px rgba(62,224,127,.4)}
+#over h2.lose{color:#ff5a5f;text-shadow:0 0 22px rgba(255,90,95,.35)}
+#over .big{font:800 28px/1 ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.04em;margin:4px 0}
+#over .big small{font-size:12px;color:#7d9a8c;letter-spacing:.14em;font-weight:700}
+#over p{margin:0;font-size:11.5px;color:#7d9a8c;line-height:1.7}
+#over .ev{font:700 10px/1.6 ui-monospace,Menlo,monospace;color:#ffbe3d;letter-spacing:.06em}
+#over .row{display:flex;gap:8px;margin-top:10px}
+#overRep{width:100%;max-width:330px;text-align:left;margin-top:2px}
+.rGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 6px}
+.rCell{border:1px solid rgba(62,224,127,.18);background:rgba(62,224,127,.05);
+  padding:5px 2px 4px;border-radius:2px;text-align:center}
+.rCell b{display:block;font:800 15px/1.05 ui-monospace,Menlo,monospace;color:#eafaf0}
+.rCell span{font:700 7px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#5b8672}
+.rHd{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#5b8672;
+  margin:7px 0 4px;display:flex;align-items:center;gap:5px}
+.rHd:after{content:'';flex:1;height:1px;background:rgba(62,224,127,.16)}
+.rRow{display:flex;align-items:center;gap:5px;font:600 9.5px/1.6 ui-monospace,Menlo,monospace;
+  color:#b9d8c8;white-space:nowrap}
+.rSq{width:7px;height:7px;border-radius:1px;flex:0 0 auto}
+.rRow.me{box-shadow:inset 2px 0 0 rgba(62,224,127,.9);padding-left:4px;background:rgba(62,224,127,.05)}
+.rNm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.rVal{color:#8fb7a3}
+.rDead{color:#ff8a8d}
+.rTL{font:600 9px/1.6 ui-monospace,Menlo,monospace;color:#b9d8c8}
+.rTL .t{color:#4e7361;margin-right:5px}
+.rTL .hi{color:#ffbe3d}
+#over button{min-width:110px;height:41px;border-radius:2px;border:none;cursor:pointer;
+  font:800 12.5px/1 inherit;letter-spacing:.08em;color:#04140c;
+  background:linear-gradient(180deg,#4ce88c,#26b866)}
+#over button.gh{background:rgba(62,224,127,.07);color:#c9f0da;border:1px solid rgba(62,224,127,.3)}
+
+/* ===== 规则手册 ===== */
+#rules{position:absolute;inset:0;z-index:50;display:none;
+  padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;
+  background:linear-gradient(180deg,rgba(6,13,10,.99),rgba(4,8,6,.995))}
+#rules.show{display:block}
+#rules .capTop{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;
+  color:#4f7d68;margin:0 0 8px}
+#rules h2{font-size:16px;font-weight:900;letter-spacing:.12em;margin:0 0 10px;color:#f2fff8}
+#rules h3{font:700 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#3ee07f;
+  margin:13px 0 6px;padding-left:7px;border-left:2px solid rgba(62,224,127,.55)}
+#rules p{font-size:11.5px;line-height:1.75;color:#b0c8bb;margin:0 0 5px}
+#rules b{color:#fff;font-family:ui-monospace,Menlo,monospace;font-weight:800}
+#rules .rsBtn{width:100%;height:44px;border-radius:2px;border:none;margin-top:16px;cursor:pointer;
+  font:800 13px/1 inherit;letter-spacing:.1em;color:#04140c;
+  background:linear-gradient(180deg,#4ce88c,#26b866)}
+/* 市场 */
+#market{position:absolute;inset:0;z-index:52;display:none;flex-direction:column;
+  padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;
+  background:linear-gradient(180deg,rgba(6,13,10,.99),rgba(4,8,6,.995))}
+#market.show{display:flex}
+#market .capTop{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#4f7d68;margin:0 0 8px}
+#market h2{font-size:16px;font-weight:900;letter-spacing:.12em;margin:0 0 9px;color:#f2fff8}
+.mkTop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px}
+.mkTop span{background:rgba(62,224,127,.06);border:1px solid rgba(62,224,127,.22);border-radius:2px;
+  padding:7px 4px;text-align:center;font:700 9px/1 ui-monospace,Menlo,monospace;color:#7fdcaa;letter-spacing:.1em}
+.mkTop b{color:#fff;font-size:13px;margin-left:4px;letter-spacing:0}
+.mkRow{border-top:1px solid rgba(62,224,127,.12);padding:9px 0 8px}
+.mkN{display:flex;align-items:baseline;gap:7px;margin:0 0 6px}
+.mkN b{font-size:12.5px;color:#eafff3;letter-spacing:.05em}
+.mkN span{font:700 8.5px/1.3 ui-monospace,Menlo,monospace;color:#5b8672;letter-spacing:.04em}
+.mkB{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.mkB button{height:31px;border-radius:2px;border:1px solid rgba(62,224,127,.26);
+  background:rgba(62,224,127,.08);color:#c8f7dd;font:800 9px/1 ui-monospace,Menlo,monospace;
+  letter-spacing:.02em;cursor:pointer;padding:0}
+.mkB button[data-d="buy"]{border-color:rgba(255,190,61,.32);background:rgba(255,190,61,.07);color:#ffe0a3}
+.mkB button:disabled{opacity:.3;filter:grayscale(.4);cursor:default}
+.mkNote{font-size:10px;color:#54796a;line-height:1.75;margin:11px 0 0}
+#market .rsBtn{width:100%;height:44px;border-radius:2px;border:none;margin-top:14px;cursor:pointer;
+  font:800 13px/1 inherit;letter-spacing:.1em;color:#04140c;background:linear-gradient(180deg,#4ce88c,#26b866)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="topbar">
+    <div class="tbL">
+      <div class="cap" id="capTurn">回合 · 春季</div>
+      <div id="turnTxt">第 01 回合</div>
+      <div id="landTxt">领地 3 / 19</div>
+    </div>
+    <div class="tbR">
+      <div class="gold food"><i>❖</i><b id="foodTxt">24</b></div>
+      <div class="gold"><i>✦</i><b id="goldTxt">12</b></div>
+      <div class="gold mat"><i>⚙</i><b id="matTxt">0</b></div>
+      <button id="btnRules" class="ico" type="button" title="规则">?</button>
+      <button id="btnEnd" type="button">结束回合</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <canvas id="map" width="360" height="364"></canvas>
+
+  <div id="panel"></div>
+
+  <div id="setup">
+    <div class="capTop">战役部署 · V1.5.1</div>
+    <h1>铁与旗<span>极简征服 · 战术推演</span></h1>
+    <div class="sub">抢地盘、征兵、攻下所有敌国王城。每省每回合只能行动一次。</div>
+
+    <div class="lbl">地图规模<span style="margin-left:auto;color:#54796a">三种</span></div>
+    <div class="seg" id="seg">
+      <button type="button" data-r="2" class="on">小图<small>19 省 · 6–10 分</small></button>
+      <button type="button" data-r="3">中图<small>37 省 · 15–20 分</small></button>
+      <button type="button" data-r="4">大图<small>61 省 · 25–35 分</small></button>
+    </div>
+
+    <div class="lbl">势力数量<em id="fnTip">含你在内</em><span style="margin-left:auto;color:#54796a">2–6 方</span></div>
+    <div class="counter">
+      <button type="button" id="fnMinus">−</button>
+      <span id="fnVal">3</span>
+      <button type="button" id="fnPlus">+</button>
+      <em>方混战</em>
+    </div>
+
+    <div class="lbl">势力编制<em>点色块换色 · 可改名</em><span style="margin-left:auto;color:#54796a">各方</span></div>
+    <div id="flist"></div>
+
+    <div class="brief">
+      <div class="bk">作战要点</div>
+      <div class="bl">4 ✦ = 1 兵，每省每回合只能行动一次</div>
+      <div class="bl">出击时源省永远留 1 兵守备</div>
+      <div class="bl">攻下所有敌国王城即胜，王城被破即败</div>
+      <div class="bl">山地 1.5 倍难啃，河流税高但出击 −1</div>
+      <div class="bl">粮草养兵：每 5 兵吃 1 粮，缺粮全军 −1 兵</div>
+      <div class="bl">首都=城市，其余乡村；农场牧场出粮，工厂出物资装备</div>
+      <div class="bl">征兵要吃人口，房子给人口；工事能修堑壕→堡垒→要塞</div>
+      <div class="bl">修路可越一省出击，市场能卖粮卖物资换金币</div>
+    </div>
+
+    <button id="btnContinue" type="button" hidden>继续上次战役</button>
+    <button id="btnStart" type="button">开始战役</button>
+    <div class="tip">进度自动保存在本机，刷新可继续</div>
+  </div>
+
+  <div id="rules">
+    <div class="capTop">作战手册</div>
+    <h2>规则 · 铁与旗</h2>
+    <h3>目标</h3>
+    <p>攻下<b>所有敌国王城</b>即胜利；你的王城被占即战败。王城只剩 1 兵守备时最危险。</p>
+    <h3>回合</h3>
+    <p>每回合先<b>收税</b>（每省按收入产金），然后<b>每个省各行动一次</b>：征兵或出击。行动顺序每回合轮转，不固定谁先手。</p>
+    <h3>金币与兵</h3>
+    <p><b>4 ✦ = 1 兵 + 1 人口</b>，单省驻军上限 = <b>min(地形上限, 人口 + 8)</b>（普通 60 / 山地 40）。金币只在回合开始结算，攒着不招兵会被反打。</p>
+    <h3>地形</h3>
+    <p><b>平原</b> 防 1.0 / 税 2 / 粮 2　<b>丘陵</b> 防 1.25 / 税 1 / 粮 1　<b>森林</b> 防 1.2 / 税 1 / 粮 1 / 出击 <b>−1</b></p>
+    <p><b>山地</b> 防 1.5 / 税 1 / 粮 0 / 上限 40　<b>河流</b> 防 1.15 / 税 3 / 粮 2 / 出击 −1</p>
+    <p>地形防御和要塞 ×1.5、王城 ×1.4 <b>相乘</b>。地图外圈是海洋，不可占领，只作边界。</p>
+    <h3>粮草</h3>
+    <p>每回合按省产粮，<b>每 5 兵吃 1 粮</b>；粮仓省（金色谷仓标记）额外 +2 粮。</p>
+    <p>粮见底就<b>全军每省 −1 兵</b>，所以扩太快、暴兵太猛会自己崩。</p>
+    <p>粮仓囤不住：上限 <b>15 + 每省 3</b>，想养大军就得先多占省。</p>
+    <h3>战斗</h3>
+    <p>出击兵力 = 本省驻军 − 1（<b>永远留 1 兵守备</b>）；守方兵力按要塞 ×1.5、王城 ×1.4 加成。</p>
+    <p>兵力比 ≥1.25 <b>稳胜</b>，1.0–1.25 <b>险胜</b>，0.55–1.0 <b>血战</b>，&lt;0.55 <b>必败</b>。</p>
+    <p>打不下来不会全灭：双方按比例减员，残兵撤回本省。</p>
+    <h3>王城与动员</h3>
+    <p>王城每回合自动补兵至 5；每 10 回合全图动员，所有省收入 +1（最多 +3），后期推进更快。</p>
+    <h3>城市与乡村</h3>
+    <p><b>王城所在省 = 城市</b>：3 个建筑位、人口上限 18、房多加 6 人口、可造工厂。其余为<b>乡村</b>：2 个建筑位、人口上限 10、房多加 3 人口。</p>
+    <p>人口是兵源：征兵 <b>4 ✦ + 1 人口</b>；人口上限内每回合自然回来（城市 +2，乡村 +1）。</p>
+    <h3>建筑</h3>
+    <p><b>农场 4✦</b> 作物 +1 粮／回合　<b>牧场 6✦</b> 牲畜 +3 粮／回合</p>
+    <p><b>房子 5✦</b> 人口上限 +3（城市 +6）　<b>工厂 10✦</b>（仅城市）物资 +1／回合</p>
+    <p>粮草超过上限（15 + 每省 3）自动在<b>市场</b>卖粮，3 粮换 1 ✦。</p>
+    <h3>物资与工事</h3>
+    <p>物资就是装备：打仗时自动投入，<b>攻方每件 +8%（最多 3 件），守方每件 +8%（最多 2 件）</b>，打完就消耗，上限囤 12。</p>
+    <p>任何地块都能修工事，三级递进：<b>堑壕 8✦</b> ×1.25 → <b>堡垒 16✦</b> ×1.45 → <b>要塞 26✦</b> ×1.65。省被攻破时掉一级。</p>
+    <p>强攻不破也会<b>砸坏工事</b>：每次进攻有 45% 概率削掉对方一级工事，所以堡垒是磨掉的，不是一口气啃下来的。</p>
+
+    <h3>道路</h3>
+    <p>自家省 <b>修路 6✦</b>（不占建筑位）。相邻两省都通路时，可以<b>越一省出击</b>——中间那块是自己的通路省，就能隔着一块打第三块。</p>
+    <p>道路在地图上是一道琥珀色虚线十字，别和后方的粮仓搞混。</p>
+
+    <h3>市场</h3>
+    <p>面板上的「市场」随时能开：<b>粮 3 = 1✦</b> 卖出，<b>1✦ = 2 粮</b> 买回；<b>物资 1 = 6✦</b> 卖出，<b>9✦ = 1 物资</b> 买回。</p>
+    <p>只卖<b>货币与人口</b>不流通，别的都能换。粮草囤到 15 + 每省 3、物资囤到 12 就到顶了，多出来的拿去卖。</p>
+
+    <h3>季节与围城</h3>
+    <p>每 4 回合换一季，16 回合一年：<b>秋</b> 各省产粮 +20%，<b>冬</b> 粮耗 ×1.5、出击再 −1 兵。春天夏天没有额外增减，适合扩张。</p>
+    <p>一个省四周全是同一个敌人时算<b>被围</b>：守军每回合 −2 兵，人口也停止增长。围城比硬啃要塞更划算。</p>
+
+    <h3>随机事件</h3>
+    <p>每 5 回合来一件事：瘟疫、丰收、商队、雇佣兵入伙、边境骚乱、大雨冲垮工事、寒潮，都写在战报纪要里。</p>
+
+    <h3>对手性格</h3>
+    <p>电脑对手随机是<b>好战</b>（更早动手）、<b>筑垒</b>（爱修工事、更谨慎）、<b>经商</b>（会卖粮换钱、缺粮买粮）三种，同一张图打两次手感不一样。</p>
+    <h3>战报</h3>
+    <p>对局结束自动结算：回合数、战斗次数、夺省、灭国，各方结局与灭亡回合，我方出击数据、峰值兵力、缺粮回合、最难一仗，外加最近 5 次交锋和关键纪事。</p>
+    <p>战报下方「导出战报」把整份战报存成 txt 并复制到剪贴板，方便贴到群里或游戏馆。</p>
+    <button id="btnRulesClose" class="rsBtn" type="button">知道了</button>
+  </div>
+
+  <div id="market">
+    <div class="capTop">集市 · 买卖</div>
+    <h2>市场 · 买与卖</h2>
+    <div class="mkTop"><span>✦<b id="mkGold">0</b></span><span>❖<b id="mkFood">0</b></span><span>⚙<b id="mkMat">0</b></span></div>
+    <div id="mkRows"></div>
+    <p class="mkNote">货币与人口不卖；粮草能囤到 15 + 每省 3，物资囤到 12。卖出换金币，买入补缺口。</p>
+    <button class="rsBtn" id="mkClose" type="button">收摊 · 回战场</button>
+  </div>
+
+  <div id="over">
+    <div class="mk">对局战报</div>
+    <h2 id="overTitle">统一天下</h2>
+    <p id="overSub">你用 12 回合征服了全部势力</p>
+    <div class="big" id="overStat">19 / 19 省</div>
+    <p class="ev" id="overEval"></p>
+    <div id="overRep"></div>
+    <div class="row">
+      <button id="btnAgain" type="button">再来一局</button>
+      <button class="gh" id="btnSetup" type="button">改设置</button>
+      <button class="gh" id="btnExport" type="button">导出战报</button>
+    </div>
+  </div>
+</div>
+
+<script src="game-1.js"></script>
+<script src="game-2.js"></script>
+<script src="game-3.js"></script>
+</body>
+</html>
