@@ -205,7 +205,7 @@ function buildProvinces(R) {
   T.s = hexSizeFor(R);
   var list = [];
   for (var q = -R; q <= R; q++) {
-    var rlo = Math.max(-R, -q - R), rhi = Math.min(-R, -q + R);
+    var rlo = Math.max(-R, -q - R), rhi = Math.min(R, -q + R);
     for (var r = rlo; r <= rhi; r++) list.push({ q: q, r: r });
   }
   byKey = {};
