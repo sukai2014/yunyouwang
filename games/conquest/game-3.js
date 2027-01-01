@@ -82,7 +82,7 @@ function renderPanel() {
         (pct > 0 ? ' · 剩 <span class="k">' + f.surv + '</span> 兵' : ' · 攻不破，双方减员') +
         (src.capitalOf === me.id ? '<br><span style="color:#ff9ea1">⚠ 王城出兵只剩 1 兵守备，被占即败</span>' : '') +
         '</div>' +
-        '<div class="pHint">打不下也会砌掉对方一级工事（45%），要塞是磨出来的；' +
+        '<div class="pHint">打不下也会砸掉对方一级工事（45%），要塞是磨出来的；' +
         (src.road ? '这条路还能越一省打第三块。' : '修路后可以越一省出击。') + '</div>' +
         '<div class="pRow"><button class="bt" id="actGo">出击</button>' +
         '<button class="bg2" id="actNo">取消</button></div>';
