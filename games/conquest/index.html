@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
-<title>铁与旗 · 极简征服 · v1.5.1</title>
+<title>铁与旗 · 极简征服 · v1.6.0</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
@@ -123,6 +123,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
     radial-gradient(95% 46% at 50% 0%,rgba(30,96,64,.38),transparent 66%),
     linear-gradient(180deg,#08120e,#050a08 56%,#040807)}
 #setup>*{max-width:100%;min-width:0}
+#setup>.suWrap{display:contents}
+#setup .suL,#setup .suR{max-width:100%;min-width:0}
+#setup>.suWrap>.suL{flex:0 0 auto;display:flex;flex-direction:column}
+#setup>.suWrap>.suR{flex:0 0 auto;display:flex;flex-direction:column;min-height:0}
+#setup .suR>.brief{margin-top:0}
+#setup .suR>.suFoot{position:sticky;bottom:0;z-index:3;margin-top:auto;
+  display:flex;flex-direction:column;gap:8px;
+  padding:10px 0 2px;background:linear-gradient(180deg,rgba(6,13,10,0),rgba(6,13,10,.94) 26%,#060d0a 60%)}
+#setup .suR>.suFoot>button{width:100%}
+#setup .suR>.suFoot>.tip{margin:0}
 #flist,#flist .frow,.seg{width:100%}
 .seg button{overflow:hidden}
 #setup .capTop{font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;
@@ -259,6 +269,67 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
 .mkNote{font-size:10px;color:#54796a;line-height:1.75;margin:11px 0 0}
 #market .rsBtn{width:100%;height:44px;border-radius:2px;border:none;margin-top:14px;cursor:pointer;
   font:800 13px/1 inherit;letter-spacing:.1em;color:#04140c;background:linear-gradient(180deg,#4ce88c,#26b866)}
+
+/* ===== 横屏 / 宽屏 ===== */
+.ovHead{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0}
+#stage.land{left:0;top:0;width:100%;height:100%;transform:none;
+  display:grid;grid-template-columns:minmax(0,1fr) var(--panelW,340px);
+  grid-template-rows:52px minmax(0,1fr);grid-template-areas:"top top" "map panel"}
+#stage.land #topbar{grid-area:top;flex:none;height:52px;padding:0 14px 0 18px}
+#stage.land #map{grid-area:map;align-self:center;justify-self:center;flex:none}
+#stage.land #panel{grid-area:panel;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+  border-top:none;border-left:1px solid rgba(62,224,127,.22);overflow-y:auto}
+#stage.land #toast{top:52px}
+#stage.land #landTxt{max-width:220px}
+#stage.land .pName{font-size:17px}
+#stage.land .pHint{font-size:12.5px;line-height:1.65}
+#stage.land .bGrid{grid-template-columns:repeat(3,1fr);gap:5px}
+#stage.land .bb{font-size:9px;padding:6px 0 5px}
+#stage.land .bb b{font-size:9px}
+#stage.land .stat b{font-size:16px}
+#stage.land .pRow button{height:40px;font-size:13px}
+/* 开局：两栏 */
+#stage.land #setup{display:flex;align-items:center;justify-content:center;overflow:hidden;
+  padding:14px max(26px, calc((100% - 1180px) / 2)) calc(14px + env(safe-area-inset-bottom,0px))}
+#stage.land #setup>.suWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);
+  grid-template-rows:minmax(0,1fr);column-gap:40px;width:100%;max-width:1120px;
+  height:min(100%, 620px);max-height:100%}
+#stage.land #setup .suL{grid-column:1;grid-row:1;overflow-y:auto;min-width:0}
+#stage.land #setup .suR{grid-column:2;grid-row:1;display:flex;flex-direction:column;
+  overflow:hidden;padding-right:2px;min-width:0}
+#stage.land #setup .suR>#flist{flex:0 1 auto;min-height:0;overflow-y:auto}
+#stage.land #setup .suR>.brief{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0 0 12px}
+#stage.land #setup .suR>.suFoot{flex:0 0 auto;position:static;margin-top:auto;padding:8px 0 0}
+#stage.land #setup .suR>.suFoot>.tip{margin:8px 0 0}
+#stage.land #setup h1{font-size:27px}
+#stage.land #setup .sub{margin-bottom:13px}
+#stage.land #setup .suL>.seg{margin-bottom:12px}
+#stage.land #setup #flist{margin-bottom:12px}
+#stage.land #setup .brief{margin:0 0 12px}
+#stage.land #setup #btnContinue{margin-bottom:8px}
+#stage.land #setup .tip{margin:9px 0 0}
+/* 战报：左概要 右明细 */
+#stage.land #over{padding:18px max(30px, calc((100% - 1220px) / 2)) calc(18px + env(safe-area-inset-bottom,0px))}
+#stage.land #over.show{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head body" "foot body";
+  align-content:stretch;align-items:start;column-gap:30px;row-gap:12px;
+  text-align:left;overflow:hidden}
+#stage.land .ovHead{grid-area:head;align-items:flex-start;gap:8px}
+#stage.land #over h2{font-size:30px;letter-spacing:5px}
+#stage.land #over .big{font-size:32px;margin:6px 0}
+#stage.land #overRep{grid-area:body;max-width:none;width:100%;margin-top:0;
+  min-height:0;max-height:100%;overflow-y:auto;padding-right:8px}
+#stage.land #over .row{grid-area:foot;margin-top:0;justify-content:flex-start;
+  align-self:end;flex-wrap:nowrap;gap:8px}
+#stage.land #over .row button{flex:1 1 0;min-width:0;padding:0 4px;
+  font-size:12px;letter-spacing:.02em;white-space:nowrap}
+#stage.land .rCell b{font-size:17px}
+#stage.land .rRow,#stage.land .rTL{font-size:10.5px}
+/* 规则 / 市场：限宽居中 */
+#stage.land #rules{padding:20px max(26px, calc((100% - 860px) / 2)) calc(20px + env(safe-area-inset-bottom,0px))}
+#stage.land #rules p{font-size:12.5px}
+#stage.land #market{padding:20px max(26px, calc((100% - 700px) / 2)) calc(20px + env(safe-area-inset-bottom,0px))}
+#stage.land .mkB button{height:34px;font-size:10px}
 </style>
 </head>
 <body>
@@ -284,43 +355,51 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
   <div id="panel"></div>
 
   <div id="setup">
-    <div class="capTop">战役部署 · V1.5.1</div>
-    <h1>铁与旗<span>极简征服 · 战术推演</span></h1>
-    <div class="sub">抢地盘、征兵、攻下所有敌国王城。每省每回合只能行动一次。</div>
+    <div class="suWrap">
+    <div class="suL">
+      <div class="capTop">战役部署 · V1.6.0</div>
+      <h1>铁与旗<span>极简征服 · 战术推演</span></h1>
+      <div class="sub">抢地盘、征兵、攻下所有敌国王城。每省每回合只能行动一次。</div>
 
-    <div class="lbl">地图规模<span style="margin-left:auto;color:#54796a">三种</span></div>
-    <div class="seg" id="seg">
-      <button type="button" data-r="2" class="on">小图<small>19 省 · 6–10 分</small></button>
-      <button type="button" data-r="3">中图<small>37 省 · 15–20 分</small></button>
-      <button type="button" data-r="4">大图<small>61 省 · 25–35 分</small></button>
+      <div class="lbl">地图规模<span style="margin-left:auto;color:#54796a">三种</span></div>
+      <div class="seg" id="seg">
+        <button type="button" data-r="2" class="on">小图<small>19 省 · 6–10 分</small></button>
+        <button type="button" data-r="3">中图<small>37 省 · 15–20 分</small></button>
+        <button type="button" data-r="4">大图<small>61 省 · 25–35 分</small></button>
+      </div>
+
+      <div class="lbl">势力数量<em id="fnTip">含你在内</em><span style="margin-left:auto;color:#54796a">2–6 方</span></div>
+      <div class="counter">
+        <button type="button" id="fnMinus">−</button>
+        <span id="fnVal">3</span>
+        <button type="button" id="fnPlus">+</button>
+        <em>方混战</em>
+      </div>
     </div>
 
-    <div class="lbl">势力数量<em id="fnTip">含你在内</em><span style="margin-left:auto;color:#54796a">2–6 方</span></div>
-    <div class="counter">
-      <button type="button" id="fnMinus">−</button>
-      <span id="fnVal">3</span>
-      <button type="button" id="fnPlus">+</button>
-      <em>方混战</em>
+    <div class="suR">
+      <div class="lbl">势力编制<em>点色块换色 · 可改名</em><span style="margin-left:auto;color:#54796a">各方</span></div>
+      <div id="flist"></div>
+
+      <div class="brief">
+        <div class="bk">作战要点</div>
+        <div class="bl">4 ✦ = 1 兵，每省每回合只能行动一次</div>
+        <div class="bl">出击时源省永远留 1 兵守备</div>
+        <div class="bl">攻下所有敌国王城即胜，王城被破即败</div>
+        <div class="bl">山地 1.5 倍难啃，河流税高但出击 −1</div>
+        <div class="bl">粮草养兵：每 5 兵吃 1 粮，缺粮全军 −1 兵</div>
+        <div class="bl">首都=城市，其余乡村；农场牧场出粮，工厂出物资装备</div>
+        <div class="bl">征兵要吃人口，房子给人口；工事能修堑壕→堡垒→要塞</div>
+        <div class="bl">修路可越一省出击，市场能卖粮卖物资换金币</div>
+      </div>
+
+      <div class="suFoot">
+        <button id="btnContinue" type="button" hidden>继续上次战役</button>
+        <button id="btnStart" type="button">开始战役</button>
+        <div class="tip">进度自动保存在本机，刷新可继续</div>
+      </div>
     </div>
-
-    <div class="lbl">势力编制<em>点色块换色 · 可改名</em><span style="margin-left:auto;color:#54796a">各方</span></div>
-    <div id="flist"></div>
-
-    <div class="brief">
-      <div class="bk">作战要点</div>
-      <div class="bl">4 ✦ = 1 兵，每省每回合只能行动一次</div>
-      <div class="bl">出击时源省永远留 1 兵守备</div>
-      <div class="bl">攻下所有敌国王城即胜，王城被破即败</div>
-      <div class="bl">山地 1.5 倍难啃，河流税高但出击 −1</div>
-      <div class="bl">粮草养兵：每 5 兵吃 1 粮，缺粮全军 −1 兵</div>
-      <div class="bl">首都=城市，其余乡村；农场牧场出粮，工厂出物资装备</div>
-      <div class="bl">征兵要吃人口，房子给人口；工事能修堑壕→堡垒→要塞</div>
-      <div class="bl">修路可越一省出击，市场能卖粮卖物资换金币</div>
     </div>
-
-    <button id="btnContinue" type="button" hidden>继续上次战役</button>
-    <button id="btnStart" type="button">开始战役</button>
-    <div class="tip">进度自动保存在本机，刷新可继续</div>
   </div>
 
   <div id="rules">
@@ -391,11 +470,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
   </div>
 
   <div id="over">
-    <div class="mk">对局战报</div>
-    <h2 id="overTitle">统一天下</h2>
-    <p id="overSub">你用 12 回合征服了全部势力</p>
-    <div class="big" id="overStat">19 / 19 省</div>
-    <p class="ev" id="overEval"></p>
+    <div class="ovHead">
+      <div class="mk">对局战报</div>
+      <h2 id="overTitle">统一天下</h2>
+      <p id="overSub">你用 12 回合征服了全部势力</p>
+      <div class="big" id="overStat">19 / 19 省</div>
+      <p class="ev" id="overEval"></p>
+    </div>
     <div id="overRep"></div>
     <div class="row">
       <button id="btnAgain" type="button">再来一局</button>
