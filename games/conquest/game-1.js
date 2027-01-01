@@ -169,6 +169,9 @@ function fit() {
   if (land) {
     /* 横屏：地图在左、指令在右，画布按可用高度铺满 */
     if (!stage.classList.contains('land')) stage.classList.add('land');
+    /* 关键修复：竖屏分支写过内联 transform（translate(-50%,-50%) scale），
+       横屏必须显式清掉，否则被 iframe 从小窗放大时会整块偏移并被裁切 */
+    stage.style.transform = 'none';
     var pw = Math.max(300, Math.min(380, Math.round(W * 0.26)));
     stage.style.setProperty('--panelW', pw + 'px');
     var availW = Math.max(140, W - pw - 14);
@@ -198,6 +201,10 @@ function fit() {
 }
 window.addEventListener('resize', fit);
 window.addEventListener('orientationchange', function () { setTimeout(fit, 120); });
+/* iframe / 分屏场景：宿主可能在脚本执行后才把窗口撑大，补两次兜底重排 */
+setTimeout(fit, 120);
+setTimeout(fit, 600);
+if (window.ResizeObserver) { try { new ResizeObserver(function () { fit(); }).observe(document.documentElement); } catch (e) { /* 忽略 */ } }
 
 /* ---------- 建立地图 ---------- */
 function buildProvinces(R) {
@@ -205,8 +212,8 @@ function buildProvinces(R) {
   T.s = hexSizeFor(R);
   var list = [];
   for (var q = -R; q <= R; q++) {
-    var lo = Math.max(-R, -q - R), hi = Math.min(R, R - q);
-    for (var rr = lo; rr <= hi; rr++) list.push({ q: q, r: rr });
+    var rlo = Math.max(-R, -q - R), rhi = Math.min(R, -q + R);
+    for (var r = rlo; r <= rhi; r++) list.push({ q: q, r: r });
   }
   byKey = {};
   var k = 0;
