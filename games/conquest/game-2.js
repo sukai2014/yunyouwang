@@ -108,7 +108,7 @@ function gameOver(win, capital) {
   clearSave();
   var mine = 0;
   S.provs.forEach(function (p) { if (p.owner === S.factions[0].id) mine++; });
-  document.getElementById('overTitle').textContent = win ? '统一天下' : '王城陥落';
+  document.getElementById('overTitle').textContent = win ? '统一天下' : '王城陷落';
   document.getElementById('overTitle').className = win ? 'win' : 'lose';
   document.getElementById('overSub').textContent = win
     ? '你用 ' + S.turn + ' 回合征服了全部势力'
@@ -348,7 +348,7 @@ function aiPlay(facId) {
     /* 王城防守更硬：AI 要压倒性优势才敢碰 */
     var persona = PERSONA_OF(F);
     var need = best && best.capitalOf ? 1.38 + persona.dAggro : Math.max(F.aggro + persona.dAggro, 1.2);
-    /* 围攻：地盘够大就硬啥工事/王城，用命换工事等级 */
+    /* 围攻：地盘够大就强攻工事/王城，用命换工事等级 */
     var siege = best && ((best.works || 0) > 0 || best.capitalOf) &&
       mine.length >= 10 && bestR >= 0.5 && Math.random() < 0.5;
     if (best && (bestR >= need || siege) && budget > 0) {
