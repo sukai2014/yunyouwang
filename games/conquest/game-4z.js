@@ -181,10 +181,12 @@
       if (!el) {
         el = document.createElement('div');
         el.id = 'zSetupDiff';
-        el.style.cssText = 'margin:8px auto 0;font-size:11.5px;color:#8fa9a0;letter-spacing:.4px';
-        st.appendChild(el);
+        el.style.cssText = 'margin:0 0 12px;font-size:11px;color:#8fa9a0;letter-spacing:.4px';
+        var sub = st.querySelector('.sub');
+        if (sub && sub.parentNode) sub.parentNode.insertBefore(el, sub.nextSibling);
+        else st.appendChild(el);
       }
-      el.innerHTML = '对手 AI：<b style="color:#ffd54f">' + txt() + '</b> · ' + summary();
+      el.innerHTML = '对手 AI：<b style="color:#ffd54f">' + txt() + '</b> · ' + rounds() + ' 轮行动 · 在「设置」里可改';
     } catch (e) { /* 忽略 */ }
   }
   syncSetup();
