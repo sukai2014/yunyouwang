@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.0</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -20,6 +20,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(79,195,247,.85);box-shadow:0 0 12px rgba(79,195,247,.8);pointer-events:none}
 #atk{position:absolute;right:26px;bottom:28px;width:92px;height:92px;border-radius:50%;border:none;background:rgba(255,82,82,.85);color:#fff;font-size:18px;font-weight:bold;touch-action:none;overflow:hidden;padding:0;z-index:3}
 #atk:active{transform:scale(.94)}
+#dash{position:absolute;right:34px;bottom:132px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(120,230,255,.55);background:rgba(20,97,128,.72);color:#c9f4ff;font-size:14px;font-weight:800;letter-spacing:1px;touch-action:none;z-index:3;display:none}
+#dash:active{transform:scale(.93)}
+#dash.cool{opacity:.42;color:#7fb6c6}
+#dashNum{position:absolute;left:0;right:0;bottom:11px;font-size:11px;font-weight:700;opacity:.9}
+@media (max-height:430px){#dash{right:28px;bottom:110px;width:56px;height:56px;font-size:12px}}
 #cd{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #atkLabel{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;line-height:1.15;pointer-events:none}
 #atkNum{font-size:12px;font-weight:normal;opacity:.95}
@@ -216,6 +221,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <div id="cd"></div>
     <div id="atkLabel"><span id="atkWord">攻击</span><span id="atkNum"></span></div>
   </button>
+  <button id="dash">闪避<span id="dashNum"></span></button>
   <button id="wpn">剑</button>
   <button id="muteBtn">🔊</button>
   <button id="pauseBtn">暂停</button>
@@ -228,7 +234,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.0</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.1</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -249,7 +255,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.0</h2>
+    <h2>选择关卡 · v1.6.1</h2>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="endlessBtn" class="secBtn">无尽模式</button>
@@ -259,7 +265,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.0</h2>
+    <h2>游戏暂停 · v1.6.1</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -1665,6 +1671,9 @@ let attackQueued = false, attackHeld = false, attackPointerId = null, attackPoin
 let swing = 0, swingDur = 0.22, swingKind = 0;
 const keys = Object.create(null);
 let moveX = 0, moveZ = 0, walkT = 0, idleT = 0, menuT = 0;
+/* 闪避翻滚：一段无敌位移，用来穿出包围圈 */
+const DASH_CD = 1.6, DASH_SPEED = 17, DASH_TIME = 0.2;
+let dashCd = 0, dashTime = 0, dashDirX = 0, dashDirZ = 1;
 let sprintBlend = 0, joyMag = 0, joySprintHold = 0;
 let iceMode = false, moveVelX = 0, moveVelZ = 0;
 let paused = false, upgradeOpen = false;
@@ -1681,6 +1690,36 @@ let altarOpen = false;
 let waveTheme = null;
 let combo = 0, comboTimer = 0;
 let historyBestCombo = 0;
+/* 成就：跨局累积的小目标，解锁时弹提示并存本机 */
+const ACHS = [
+  { id: 'kill50', name: '初露锋芒', desc: '累计击杀 50 只' },
+  { id: 'kill300', name: '屠戮者', desc: '累计击杀 300 只' },
+  { id: 'combo30', name: '连锁反应', desc: '单局连击达到 30' },
+  { id: 'clear1', name: '踏入深渊', desc: '通关第 1 关' },
+  { id: 'abyss3', name: '深渊行者', desc: '在深渊难度通过第 3 关' },
+  { id: 'endless10', name: '无尽十波', desc: '无尽模式撑到第 10 波' }
+];
+let achs = {}, lifetimeKills = 0;
+try { achs = JSON.parse(localStorage.getItem('dungeon_achs') || '{}') || {}; } catch (e) { achs = {}; }
+try { lifetimeKills = parseInt(localStorage.getItem('dungeon_lifetime_kills') || '0', 10) || 0; } catch (e) { lifetimeKills = 0; }
+function achCount() { return ACHS.filter(a => achs[a.id]).length; }
+function unlockAch(id) {
+  if (achs[id]) return;
+  const def = ACHS.find(a => a.id === id);
+  if (!def) return;
+  achs[id] = 1;
+  try { localStorage.setItem('dungeon_achs', JSON.stringify(achs)); } catch (e) {}
+  showToast(`成就解锁 · ${def.name}`);
+  spawnBurst(player.position.x, 1.6, player.position.z, 'crit', 12, 3.4);
+  sfxHit(true, true);
+  buzz(20);
+}
+function bumpLifetimeKills() {
+  lifetimeKills++;
+  try { localStorage.setItem('dungeon_lifetime_kills', String(lifetimeKills)); } catch (e) {}
+  if (lifetimeKills >= 50) unlockAch('kill50');
+  if (lifetimeKills >= 300) unlockAch('kill300');
+}
 try { historyBestCombo = parseInt(localStorage.getItem('dungeon_best_combo') || '0', 10) || 0; } catch (e) {}
 let difficulty = 'normal';
 let damageDealt = 0, damageTaken = 0, bestCombo = 0;
@@ -1869,6 +1908,14 @@ const expFill = document.getElementById('expFill');
 const joy = document.getElementById('joy');
 const stick = document.getElementById('stick');
 const atkBtn = document.getElementById('atk');
+const dashBtn = document.getElementById('dash');
+const dashNumEl = document.getElementById('dashNum');
+dashBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  doDash();
+});
+
 const cdEl = document.getElementById('cd');
 const atkWord = document.getElementById('atkWord');
 const atkNum = document.getElementById('atkNum');
@@ -2231,8 +2278,25 @@ function resetInputs() {
   attackHeld = false; attackQueued = false; attackPointerId = null;
   for (const code of Object.keys(keys)) delete keys[code];
 }
+function doDash() {
+  if (gameState !== 'playing' || paused || dashCd > 0 || dashTime > 0) return false;
+  const mx = moveX, mz = moveZ;
+  if (Math.hypot(mx, mz) > 0.15) {
+    const l = Math.hypot(mx, mz);
+    dashDirX = mx / l; dashDirZ = mz / l;
+  } else {
+    dashDirX = Math.sin(player.rotation.y); dashDirZ = Math.cos(player.rotation.y);
+  }
+  dashTime = DASH_TIME;
+  dashCd = DASH_CD;
+  hurtCooldown = Math.max(hurtCooldown, DASH_TIME);
+  spawnBurst(player.position.x, 0.5, player.position.z, 'player', 8, 3);
+  sfxStep();
+  buzz(12);
+  return true;
+}
 function damagePlayer(amount, cooldown = 0.55, shakeAmount = 0.16) {
-  if (gameState !== 'playing' || paused || hurtCooldown > 0) return false;
+  if (gameState !== 'playing' || paused || hurtCooldown > 0 || dashTime > 0) return false;
   const damage = Math.max(1, Math.round(amount * stats.damageTakenMul));
   hp -= damage;
   damageTaken += damage;
@@ -2320,6 +2384,7 @@ pauseMenu.classList.toggle('show', gameState === 'paused');
   hud.style.display = inGame ? 'block' : 'none';
   joy.style.display = inGame ? 'block' : 'none';
   atkBtn.style.display = inGame ? 'block' : 'none';
+  dashBtn.style.display = inGame ? 'block' : 'none';
   wpnBtn.style.display = inGame ? 'block' : 'none';
   pauseBtn.style.display = (gameState === 'playing') ? 'block' : 'none';
   muteBtn.style.display = (gameState === 'playing' || gameState === 'paused') ? 'block' : 'none';
@@ -2390,7 +2455,8 @@ function fillPauseStats() {
     `暴击：<b>${Math.round(stats.crit * 100)}% × ${stats.critMul.toFixed(1)}</b> · 移速：<b>${stats.speed.toFixed(1)}</b>`,
     `本局输出：<b>${Math.round(damageDealt)}</b> · 承受：<b>${Math.round(damageTaken)}</b> · 最高连击：<b>${bestCombo}</b>${bestCombo >= historyBestCombo && bestCombo > 0 ? ' <span style="color:#ffd54f">（新纪录！）</span>' : ` · 历史最佳连击：<b>${historyBestCombo}</b>`}`,
     `难度：<b>${(DIFFS[difficulty] || DIFFS.normal).name}</b> · 已选强化：<b>${pickedUpgrades.length ? pickedUpgrades.join('、') : '暂无'}</b>`,
-    mech ? `关卡机制：<b>${mech.name}</b> · ${mech.desc}` : '关卡机制：<b>无</b>（标准场地）'
+    mech ? `关卡机制：<b>${mech.name}</b> · ${mech.desc}` : '关卡机制：<b>无</b>（标准场地）',
+    `成就：<b>${achCount()}/${ACHS.length}</b> · 累计击杀：<b>${lifetimeKills}</b>`
   ];
   pauseStatsEl.innerHTML = lines.map(l => `<div class="psLine">${l}</div>`).join('');
 }
@@ -2659,6 +2725,11 @@ function finishLevel(win) {
   resetInputs();
 
   let unlockedNew = false;
+  if (win) {
+    if (levelIndex === 1) unlockAch('clear1');
+    if (difficulty === 'abyss' && levelIndex >= 3) unlockAch('abyss3');
+    if (endless && wave >= 10) unlockAch('endless10');
+  }
   if (win && currentLevelIdx < MAX_LEVEL) {
     if (unlockedLevel < currentLevelIdx + 1) {
       unlockedLevel = currentLevelIdx + 1;
@@ -2686,7 +2757,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.0<br>` +
+    `游戏版本：v1.6.1<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -2914,13 +2985,14 @@ orientMenu.addEventListener('pointerdown', e => {
 /* ---------- 自定义键位、键盘与失焦保护 ---------- */
 const DEFAULT_BINDINGS = Object.freeze({
   up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD',
-  attack: 'Space', weapon: 'KeyQ', pause: 'KeyP', mute: 'KeyM', sprint: 'ShiftLeft'
+  attack: 'Space', weapon: 'KeyQ', pause: 'KeyP', mute: 'KeyM', sprint: 'ShiftLeft', dash: 'KeyE'
 });
 const BINDING_ACTIONS = [
   { id: 'up', name: '向上移动' }, { id: 'down', name: '向下移动' },
   { id: 'left', name: '向左移动' }, { id: 'right', name: '向右移动' },
   { id: 'attack', name: '连续攻击' }, { id: 'weapon', name: '切换武器' },
   { id: 'sprint', name: '疾跑（按住）' },
+  { id: 'dash', name: '闪避翻滚' },
   { id: 'pause', name: '暂停 / 继续' }, { id: 'mute', name: '静音开关' }
 ];
 let bindings = { ...DEFAULT_BINDINGS };
@@ -3066,6 +3138,10 @@ document.addEventListener('keydown', e => {
   if (e.code === bindings.weapon && !e.repeat) {
     initAudio();
     switchWeapon();
+  }
+  if (e.code === bindings.dash && !e.repeat) {
+    initAudio();
+    doDash();
   }
 });
 document.addEventListener('keyup', e => { delete keys[e.code]; });
@@ -3832,6 +3908,16 @@ p.mesh.scale.setScalar(s);
     if (Math.abs(moveVelZ) < 0.02) moveVelZ = 0;
     player.position.x += moveVelX * dt;
 player.position.z += moveVelZ * dt;
+    /* 闪避位移覆盖：短促前冲，期间无敌 */
+    dashCd = Math.max(0, dashCd - realDt);
+    if (dashTime > 0) {
+      dashTime -= realDt;
+      const ddt = Math.max(0, Math.min(realDt, dashTime + realDt));
+      player.position.x += dashDirX * DASH_SPEED * ddt;
+      player.position.z += dashDirZ * DASH_SPEED * ddt;
+      player.rotation.y = Math.atan2(dashDirX, dashDirZ);
+      spawnBurst(player.position.x, 0.35, player.position.z, 'player', 1, 0.6);
+    }
     if (sprintBlend > 0.5) fovPulse = Math.max(fovPulse, 0.35 * sprintBlend);
     if (moving) {
       player.rotation.y = Math.atan2(moveX, moveZ);
@@ -4356,6 +4442,8 @@ spawnBurst(ex, 0.9, ez, key, 6, 3.0);
         combo++;
         comboTimer = 2.4;
         if (combo > bestCombo) bestCombo = combo;
+        bumpLifetimeKills();
+        if (combo >= 30) unlockAch('combo30');
         if (combo > historyBestCombo) {
           historyBestCombo = combo;
           try { localStorage.setItem('dungeon_best_combo', String(combo)); } catch (err) {}
@@ -4454,6 +4542,15 @@ const ratio = Math.min(1, attackCooldown / Math.max(0.01, cdMax));
     atkBg = 'rgba(255,82,82,.85)';
   }
   if (atkBg !== lastAtkBg) { atkBtn.style.background = atkBg; lastAtkBg = atkBg; }
+  /* 闪避按钮冷却读秒 */
+  if (dashCd > 0.02) {
+    if (!dashBtn.classList.contains('cool')) dashBtn.classList.add('cool');
+    const txt = dashCd.toFixed(1);
+    if (dashNumEl.textContent !== txt) dashNumEl.textContent = txt;
+  } else if (dashBtn.classList.contains('cool')) {
+    dashBtn.classList.remove('cool');
+    dashNumEl.textContent = '';
+  }
   if (lastCdWord !== cdWord) { atkWord.textContent = cdWord; lastCdWord = cdWord; }
   if (lastCdNum !== cdNum) { atkNum.textContent = cdNum; lastCdNum = cdNum; }
 
@@ -4558,7 +4655,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.0`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.1`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
@@ -4584,6 +4681,7 @@ window.__dbg = () => ({
   endless: endlessMode, challenge: activeChallenge ? activeChallenge.id : null,
   theme: waveTheme, lv: currentLevelIdx, maxWave,
   diff: difficulty, dealt: Math.round(damageDealt), taken: Math.round(damageTaken), bestCombo,
+  dashCd: Math.round(dashCd * 100) / 100, dashTime: Math.round(dashTime * 100) / 100, achs: achCount(), killsAll: lifetimeKills,
   enemies: enemies.length, bossAlive, arrows: playerArrows.length, totalKills,
   loadout: equippedWeapons.slice(), weapon: currentWeapon && currentWeapon.name,
   stats: Object.assign({}, stats)
