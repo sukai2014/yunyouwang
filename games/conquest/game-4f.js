@@ -1,6 +1,6 @@
 /* =========================================================
    铁与旗 · 极简征服  v1.7.0 扩展层 · 第 f 部分
-   存档槽 UI / 事件绑定 / 竖屏版心 / 覆盖安装
+   存档槽 UI / 事件绑定 / 竖屏版心 / 横屏版心 / 覆盖安装
    —— 在 game-3.js 之后按 a→f 顺序加载，只做"覆盖"，原三段保持不动
    ========================================================= */
 /* ---------- 存档槽 UI ---------- */
@@ -215,3 +215,26 @@ if (S) { syncAll(); renderTop2(); renderPanel2(); }
 fit();
 setTimeout(function () { fit(); }, 120);
 
+/* ---------- 横屏版心：政策 / 科技 / 设置在宽屏下收窄居中 ---------- */
+/* 手机横屏 844 宽时，index.html 的 880px 上限会把单列拉到 ~790px，
+   一行太长不好读；这里把内容压到 660（超宽屏 780）并居中。 */
+(function injectLandCss() {
+  try {
+    if (document.getElementById('cvgLandCss')) return;
+    var css =
+      '@media (orientation:landscape){' +
+        '#stage.land #policy,#stage.land #tech,#stage.land #opts{' +
+        'padding-left:max(24px,calc((100% - 660px)/2));' +
+        'padding-right:max(24px,calc((100% - 660px)/2))}}' +
+      '@media (min-width:1100px){' +
+        '#stage.land #policy,#stage.land #tech,#stage.land #opts{' +
+        'padding-left:max(24px,calc((100% - 780px)/2));' +
+        'padding-right:max(24px,calc((100% - 780px)/2))}}' +
+      '#stage.land #policy h2,#stage.land #tech h2,#stage.land #opts h2{font-size:19px}' +
+      '#stage.land #policy .rsBtn,#stage.land #tech .rsBtn,#stage.land #opts .rsBtn{height:38px}';
+    var st = document.createElement('style');
+    st.id = 'cvgLandCss';
+    st.appendChild(document.createTextNode(css));
+    document.head.appendChild(st);
+  } catch (e) { /* 忽略 */ }
+})();
