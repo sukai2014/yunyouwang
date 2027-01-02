@@ -1,5 +1,5 @@
 /* ===== g10.js · v1.12：战前进攻预估 + AI 回合降耗 =====
-   第四层覆盖脚本，接在 g7/g8/g9 之后；只覆盖 aiTurn / render / renderInfo。 */
+   第四层覆盖脚本，接在 g7/g8/g9 之后；只覆盖 aiTurn / render / renderInfo / showStart。 */
 (function(){
 'use strict';
 var G=window;
@@ -104,10 +104,11 @@ function decorateFc(){
   var rows=forecast(sel);
   var node=document.createElement('div');
   node.className='jy10fc';
+  var head='<div class="fyh">战前预估 · 可打 '+rows.length+' 处</div>';
   if(!rows.length){
     node.innerHTML='<div class="fyh">战前预估</div><div class="row">射程内没有可打的敌军</div>';
   }else{
-    node.innerHTML='<div class="fyh">战前预估 · 可打 '+rows.length+' 处</div>'+rows.map(fmtRow).join('')
+    node.innerHTML=head+rows.map(fmtRow).join('')
       +'<div class="row" style="color:#6b7787">我伤已含组织度与支援；反伤为对方单次反击</div>';
   }
   var an=box.querySelector('.jy9info');
@@ -129,6 +130,22 @@ st.textContent='#info .jy10fc{margin:4px 0 2px}'
  +'#info .jy10fc .fyh{color:#e0b95f;font-size:10px;font-weight:700;margin:3px 0 2px}'
  +'#info .jy10fc .ok{color:#7fd08a}#info .jy10fc .warn{color:#e0b95f}';
 document.head.appendChild(st);
+
+/* ---------- 5. 开始界面版本行 ---------- */
+function setVer(){
+  var v=document.querySelector('#start .ver');
+  if(!v) return;
+  var t='v1.12 · 6 战役三阶段 · 铁路补给 · 战前预估';
+  if(document.body.classList.contains('jy-lite')) t+=' · 流畅画质';
+  if(v.textContent!==t) v.textContent=t;
+}
+var oSS=G.showStart;
+G.showStart=function(){
+  var r=oSS.apply(this,arguments);
+  try{ setVer(); }catch(e){}
+  return r;
+};
+try{ setVer(); }catch(e){}
 
 G.JY10={forecast:function(){ return forecast(Sx()&&Sx().sel); },
         support:supportOf, retreat:canRetreat, quiet:function(){ var s=Sx(); return !!(s&&s._quiet); }};
