@@ -21,6 +21,13 @@
     { n: '均衡', mul: 1.00, tip: '原版判断：有优势才动手' },
     { n: '激进', mul: 0.86, tip: '便宜就上，敢硬啃工事和王城' }
   ];
+  /* 版本号：本层接管显示，避免为改一行字重推 index.html / 4f */
+  try {
+    if (window.__cg) window.__cg.version = '1.8.1';
+    var vEl = document.querySelector('#setup .capTop');
+    if (vEl) vEl.textContent = '战役部署 · v1.8.1';
+  } catch (e) { /* 忽略 */ }
+
   var D = { t: 0, m: 1 };
   try {
     var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
