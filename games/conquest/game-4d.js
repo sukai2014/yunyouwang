@@ -196,3 +196,22 @@ function tutorialStep(beforeSel, afterSel, pending) {
 }
 
 
+
+/* ---------- 外挂层加载器（v1.8.1） ---------- */
+/* 后续小版本都写在 game-4z.js 里，这里在页面加载完成后挂进来；
+   单文件版（single.html）会把 4z 内联成 <script id="zInline">，此处直接跳过。 */
+(function loadZ() {
+  try {
+    var go = function () {
+      if (document.getElementById('zInline')) return;  /* 单文件版已内联，别再拉一遍 */
+      if (document.getElementById('cvgZJs')) return;
+      var s = document.createElement('script');
+      s.id = 'cvgZJs';
+      s.src = 'game-4z.js?v=' + Date.now();
+      s.onerror = function () { /* 文件还没推上去也不影响本版功能 */ };
+      document.body.appendChild(s);
+    };
+    if (document.readyState === 'complete') setTimeout(go, 60);
+    else window.addEventListener('load', function () { setTimeout(go, 60); });
+  } catch (e) { /* 忽略 */ }
+})();
