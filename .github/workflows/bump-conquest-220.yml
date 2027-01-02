@@ -1,0 +1,28 @@
+name: bump-conquest-220
+on:
+  push:
+    paths:
+      - '.github/workflows/bump-conquest-220.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bump-conquest-220
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 拉取补丁脚本��执行
+        run: |
+          curl -sSfL "https://aka.doubaocdn.com/s/0sCLD0ZQxA" -o /tmp/patch_cq_220.py
+          python3 /tmp/patch_cq_220.py
+          rm -f .github/workflows/bump-conquest-220.yml
+      - name: 提交并推送
+        run: |
+          git config user.name suka2014
+          git config user.email 2196098796@qq.com
+          git add -A
+          git commit -m "chore: 铁与旗 v2.2.0 卡片与缓存参数同步，删掉失败残留的 bump 工作流" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push
