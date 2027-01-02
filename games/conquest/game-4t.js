@@ -1,14 +1,14 @@
 /* =========================================================
    铁与旗 · 极简征服  v2.4.0 内容扩展层 6（game-4t.js）
-   加载顺序：4d → 4z → 4y → 4x → 4w → 4v → 4u → 4t
+   加载顺序：4d → 4z → 4y → 4x → 4w → 4v → 4u → 4t → 4s
    本层内容：省份经营三件事（开垦 / 招抚 / 设卡），都是永久投资
    ========================================================= */
 (function () {
   if (window.__cgt) return;
 
-  var FARM_COST = 6, FARM_MAX = 3;   /* 开垦：+1 粮，最多 3 级 */
-  var POP_COST = 8;                  /* 招抚：+3 人口 */
-  var GATE_COST = 5, GATE_MAX = 3;   /* 设卡：守备 +5%，最多 3 级 */
+  var FARM_COST = 6, FARM_MAX = 3;
+  var POP_COST = 8;
+  var GATE_COST = 5, GATE_MAX = 3;
 
   function selProv() {
     try {
@@ -22,7 +22,6 @@
   }
   function lvl(p, k) { return (p && p[k] && p[k] > 0) ? Math.min(k === 'fert' ? FARM_MAX : GATE_MAX, p[k]) : 0; }
 
-  /* 效果 */
   var _food = window.foodOfProv;
   if (typeof _food === 'function') {
     window.foodOfProv = function (p) {
@@ -40,7 +39,6 @@
     };
   }
 
-  /* 动作 */
   function openFarm(p, f) {
     if (!p || !f || p.owner !== f.id) return false;
     if (lvl(p, 'fert') >= FARM_MAX) { toast('这块地已开到顶（' + FARM_MAX + ' 级）', '#ff9ea1'); return false; }
@@ -57,7 +55,7 @@
     var cap = 0;
     try { cap = popCapOf(p); } catch (e) { /* 忽略 */ }
     if ((p.pop || 0) + 3 > cap) { toast('人口已接近上限（' + cap + '），先造房子', '#ff9ea1'); return false; }
-    if ((f.gold || 0) < POP_COST) { toast('金币不够（需 ' + POP_COST + '✦）', '#ff9ea1'); return false; }
+    if ((f.gold || 0) < POP_COST) { toast('金币不够（需 ' + POP_COST + ' ✦）', '#ff9ea1'); return false; }
     f.gold -= POP_COST;
     p.pop = (p.pop || 0) + 3;
     p.flash = 0.35;
@@ -68,7 +66,7 @@
   function openGate(p, f) {
     if (!p || !f || p.owner !== f.id) return false;
     if (lvl(p, 'gate') >= GATE_MAX) { toast('关防已到顶（' + GATE_MAX + ' 级）', '#ff9ea1'); return false; }
-    if ((f.gold || 0) < GATE_COST) { toast('金币不够（需 ' + GATE_COST + '✦）', '#ff9ea1'); return false; }
+    if ((f.gold || 0) < GATE_COST) { toast('金币不够（需 ' + GATE_COST + ' ✦）', '#ff9ea1'); return false; }
     f.gold -= GATE_COST;
     p.gate = lvl(p, 'gate') + 1;
     p.flash = 0.35;
@@ -77,7 +75,6 @@
     return true;
   }
 
-  /* 面板：三个经营按钮 + chips */
   function patch() {
     var p = selProv(), f = me();
     if (!p || !f || p.owner !== f.id || S.over) return;
@@ -133,4 +130,14 @@
   } catch (e) { /* 忽略 */ }
 
   window.__cgt = { openFarm: openFarm, openPop: openPop, openGate: openGate, FARM_MAX: FARM_MAX, GATE_MAX: GATE_MAX };
+
+  /* 继续拉下一层 4s（画质扩展） */
+  try {
+    if (!document.getElementById('sInline') && !document.getElementById('cvgSJs')) {
+      var s3 = document.createElement('script');
+      s3.id = 'cvgSJs';
+      s3.src = 'game-4s.js?v=' + Date.now();
+      document.body.appendChild(s3);
+    }
+  } catch (e) { /* 忽略 */ }
 })();
