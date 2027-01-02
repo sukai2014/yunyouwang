@@ -197,10 +197,10 @@ function tutorialStep(beforeSel, afterSel, pending) {
 
 
 
-/* ---------- 外挂层加载器（v1.8.1 → v2.2.0 接力） ---------- */
-/* 后续小版本依次写在 game-4z / 4y / 4x / 4w 里，这里在页面加载完成后
-   按 z → y → x → w 依序挂进来；单文件版会把它们内联成
-   <script id="zInline"> / <script id="yInline"> / <script id="xInline"> / <script id="wInline">，此处直接跳过。 */
+/* ---------- 外挂层加载器（v1.8.1 → v2.3.1 接力） ---------- */
+/* 后续小版本依次写在 game-4z / 4y / 4x / 4w / 4v / 4u 里，这里在页面加载完成后
+   按 z → y → x → w → v → u 依序挂进来；单文件版会把它们内联成
+   <script id="zInline"> / … / <script id="wInline"> / <script id="vInline"> / <script id="uInline">，此处直接跳过。 */
 (function loadZ() {
   try {
     var pull = function (id, file, after) {
@@ -211,21 +211,22 @@ function tutorialStep(beforeSel, afterSel, pending) {
       if (after) s.onload = after;
       document.body.appendChild(s);
     };
+    var link = function (inlineId, loadId, file, next) {
+      if (document.getElementById(inlineId)) return false;
+      if (document.getElementById(loadId)) return false;
+      pull(loadId, file, next);
+      return true;
+    };
     var go = function () {
       if (document.getElementById('zInline')) return;  /* 单文件版已内联，别再拉一遍 */
-      if (document.getElementById('cvgZJs') || document.getElementById('cvgYJs') ||
-          document.getElementById('cvgXJs') || document.getElementById('cvgWJs')) return;
-      pull('cvgZJs', 'game-4z.js', function () {
-        /* 4z：难度 / 事件 / 围城 / 将领 / 画质 → 4y：政策科技扩容 → 4x：建筑与科技第 4 层 → 4w：强化与交叉科技 */
-        if (document.getElementById('yInline')) return;
-        if (document.getElementById('cvgYJs')) return;
-        pull('cvgYJs', 'game-4y.js', function () {
-          if (document.getElementById('xInline')) return;
-          if (document.getElementById('cvgXJs')) return;
-          pull('cvgXJs', 'game-4x.js', function () {
-            if (document.getElementById('wInline')) return;
-            if (document.getElementById('cvgWJs')) return;
-            pull('cvgWJs', 'game-4w.js', null);
+      link('zInline', 'cvgZJs', 'game-4z.js', function () {
+        link('yInline', 'cvgYJs', 'game-4y.js', function () {
+          link('xInline', 'cvgXJs', 'game-4x.js', function () {
+            link('wInline', 'cvgWJs', 'game-4w.js', function () {
+              link('vInline', 'cvgVJs', 'game-4v.js', function () {
+                link('uInline', 'cvgUJs', 'game-4u.js', null);
+              });
+            });
           });
         });
       });
