@@ -1,0 +1,30 @@
+name: dungeon-v160-publish
+on:
+  push:
+    paths:
+      - '.github/workflows/dungeon160.yml'
+concurrency:
+  group: dungeon160
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载新版本游戏文件并写入仓库
+        run: |
+          curl -fsSL https://aka.doubaocdn.com/s/Bmqznu0iOn -o games/dungeon/index.html
+          curl -fsSL https://aka.doubaocdn.com/s/DU6UqOWbRr -o /tmp/patch_site_160.py
+          python3 /tmp/patch_site_160.py
+          grep -c 'v1.6.0' games/dungeon/index.html
+      - name: 提交并推送
+        run: |
+          git config user.name "sukai2014"
+          git config user.email "sukai2014@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "无改动"; exit 0; fi
+          git commit -m "dungeon v1.6.0: 难度/天赋/稀有强化/跳跃怪/精英词缀/连击奖励 + 站点升 v1.6.9"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
