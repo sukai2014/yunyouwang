@@ -1,0 +1,33 @@
+name: dungeon-v162-publish
+on:
+  push:
+    paths:
+      - '.github/workflows/dungeon162.yml'
+concurrency:
+  group: dungeon162
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 写入新版本
+        run: |
+          curl -fsSL https://aka.doubaocdn.com/s/3MloPhSN2L -o games/dungeon/index.html
+          curl -fsSL https://aka.doubaocdn.com/s/o5qGUXqhkM -o /tmp/patch_site_162.py
+          python3 /tmp/patch_site_162.py
+          grep -c 'v1.6.2' games/dungeon/index.html
+      - name: 推送
+        run: |
+          git config user.name "sukai2014"
+          git config user.email "sukai2014@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "无改动"; exit 0; fi
+          git commit -m "dungeon v1.6.2: 闪避翻滚/自动攻击开关/武器熟练度 + 站点升一版"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
