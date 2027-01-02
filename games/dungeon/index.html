@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.5</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.6</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -236,7 +236,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.5</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.6</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -257,7 +257,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.5</h2>
+    <h2>选择关卡 · v1.6.6</h2>
     <div id="archiveLine" class="subLine"></div>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
@@ -268,7 +268,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.5</h2>
+    <h2>游戏暂停 · v1.6.6</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -1718,7 +1718,11 @@ const ACHS = [
   { id: 'combo30', name: '连锁反应', desc: '单局连击达到 30' },
   { id: 'clear1', name: '踏入深渊', desc: '通关第 1 关' },
   { id: 'abyss3', name: '深渊行者', desc: '在深渊难度通过第 3 关' },
-  { id: 'endless10', name: '无尽十波', desc: '无尽模式撑到第 10 波' }
+  { id: 'endless10', name: '无尽十波', desc: '无尽模式撑到第 10 波' },
+  { id: 'kills1000', name: '千人斩', desc: '累计击杀 1000 只' },
+  { id: 'combo60', name: '连击大师', desc: '单局连击达到 60' },
+  { id: 'nohit', name: '毫发无伤', desc: '不受伤通过任意一关' },
+  { id: 'allclear', name: '深渊征服者', desc: '通关第 10 关' }
 ];
 let achs = {}, lifetimeKills = 0;
 try { achs = JSON.parse(localStorage.getItem('dungeon_achs') || '{}') || {}; } catch (e) { achs = {}; }
@@ -1740,6 +1744,7 @@ function bumpLifetimeKills() {
   try { localStorage.setItem('dungeon_lifetime_kills', String(lifetimeKills)); } catch (e) {}
   if (lifetimeKills >= 50) unlockAch('kill50');
   if (lifetimeKills >= 300) unlockAch('kill300');
+  if (lifetimeKills >= 1000) unlockAch('kills1000');
 }
 try { historyBestCombo = parseInt(localStorage.getItem('dungeon_best_combo') || '0', 10) || 0; } catch (e) {}
 let difficulty = 'normal';
@@ -2786,9 +2791,11 @@ function finishLevel(win) {
 
   let unlockedNew = false;
   if (win) {
-    if (levelIndex === 1) unlockAch('clear1');
-    if (difficulty === 'abyss' && levelIndex >= 3) unlockAch('abyss3');
-    if (endless && wave >= 10) unlockAch('endless10');
+    if (currentLevelIdx === 1) unlockAch('clear1');
+    if (difficulty === 'abyss' && currentLevelIdx >= 3) unlockAch('abyss3');
+    if (damageTaken <= 0) unlockAch('nohit');
+    if (currentLevelIdx >= 10) unlockAch('allclear');
+    if (endlessMode && wave >= 10) unlockAch('endless10');
   }
   if (win && currentLevelIdx < MAX_LEVEL) {
     if (unlockedLevel < currentLevelIdx + 1) {
@@ -2817,7 +2824,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.5<br>` +
+    `游戏版本：v1.6.6<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -4554,6 +4561,7 @@ spawnBurst(ex, 0.9, ez, key, 6, 3.0);
           sfxHit(true, true);
         }
         if (combo >= 30) unlockAch('combo30');
+        if (combo >= 60) unlockAch('combo60');
         if (combo > historyBestCombo) {
           historyBestCombo = combo;
           try { localStorage.setItem('dungeon_best_combo', String(combo)); } catch (err) {}
@@ -4765,7 +4773,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.5`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.6`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
