@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 拉取补丁脚本��执行
+      - name: 拉取补丁脚本并执行
         run: |
           curl -sSfL "https://aka.doubaocdn.com/s/0sCLD0ZQxA" -o /tmp/patch_cq_220.py
           python3 /tmp/patch_cq_220.py
