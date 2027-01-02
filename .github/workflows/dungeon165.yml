@@ -1,0 +1,35 @@
+name: dungeon-v165-publish
+on:
+  push:
+    paths:
+      - '.github/workflows/dungeon165.yml'
+concurrency:
+  group: dungeon165
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 等待前一个发布完成
+        run: sleep 25
+      - name: 写入新版本
+        run: |
+          curl -fsSL https://aka.doubaocdn.com/s/Qy7MJSi7sH -o games/dungeon/index.html
+          curl -fsSL https://aka.doubaocdn.com/s/dBLGPdAdPg -o /tmp/patch_site_165.py
+          python3 /tmp/patch_site_165.py
+          grep -c 'v1.6.5' games/dungeon/index.html
+      - name: 推送
+        run: |
+          git config user.name "sukai2014"
+          git config user.email "sukai2014@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "无改动"; exit 0; fi
+          git commit -m "dungeon v1.6.5: 元素附魔 + 选关页存档摘要 (成就/最高连击/熟练度) + 站点升一版"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
