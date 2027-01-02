@@ -5,6 +5,9 @@ on:
       - '.github/workflows/dungeon-v150-sync.yml'
 permissions:
   contents: write
+concurrency:
+  group: dungeon-v150-sync
+  cancel-in-progress: true
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -18,10 +21,11 @@ jobs:
         run: |
           curl -sSfL "https://aka.doubaocdn.com/s/hbHJHaztSq" -o /tmp/patch_site_150.py
           python3 /tmp/patch_site_150.py
-      - name: 提交并推送
+      - name: 提交并推送（推前先 rebase，避免与手推撞车）
         run: |
           git config user.name suka2014
           git config user.email 2196098796@qq.com
           git add games/dungeon/index.html index.html
-          git commit -m "feat(dungeon): v1.5.0 灵魂祭坛/永久天赋/无尽模式/词缀挑战/主题波/护盾怪/续关/帧率"
+          git commit -m "feat(dungeon): v1.5.0 灵魂祭坛/永久天赋/无尽模式/词缀挑战/主题波/护盾怪/续关/帧率" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
