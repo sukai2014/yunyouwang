@@ -1,6 +1,6 @@
 /* =========================================================
    铁与旗 · 极简征服  v2.3.1 内容扩展层 5（game-4u.js）
-   加载顺序：4d → 4z → 4y → 4x → 4w → 4v → 4u
+   加载顺序：4d → 4z → 4y → 4x → 4w → 4v → 4u → 4t
    本层内容：将领军令（每 3 回合一次，本省出击额外 +3 兵）
    ========================================================= */
 (function () {
@@ -115,7 +115,7 @@
       var h3 = rules.querySelector('h3');
       var box = document.createElement('div');
       box.id = 'zuNote';
-      box.innerHTML = '<h3>军令与特产</h3>' +
+      box.innerHTML = '<h3>军令 · 特产 · 天气 · 经营</h3>' +
         '<p>每块地天生带一种<b>特产</b>：粮乡 +2 粮、商埠 +1 税、铁矿每回合 +1 物资、关隘守备 +10%，占下即生效，不占建筑位。</p>' +
         '<p>每回合还有<b>天气</b>（晴 / 雨 / 旱 / 雾）：雨攻 −6% 但产粮 +1，旱产粮 −1，雾守备 +8%。</p>' +
         '<p>将领还带一道<b>军令</b>：每 3 回合可用一次，在某省下军令后，该省下次出击额外 +3 兵。</p>';
@@ -130,4 +130,14 @@
   } catch (e) { /* 忽略 */ }
 
   window.__cgu = { cmdReady: function () { var g = genOf(me()); return !!(g && g.cmdCd <= 0); } };
+
+  /* 继续拉下一层 4t（省份经营） */
+  try {
+    if (!document.getElementById('tInline') && !document.getElementById('cvgTJs')) {
+      var s2 = document.createElement('script');
+      s2.id = 'cvgTJs';
+      s2.src = 'game-4t.js?v=' + Date.now();
+      document.body.appendChild(s2);
+    }
+  } catch (e) { /* 忽略 */ }
 })();
