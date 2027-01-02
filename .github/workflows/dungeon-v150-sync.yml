@@ -1,6 +1,8 @@
 name: dungeon-v150-sync
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/dungeon-v150-sync.yml'
 permissions:
   contents: write
 jobs:
