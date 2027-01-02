@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.3</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.4</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -234,7 +234,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.3</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.4</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -255,7 +255,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.3</h2>
+    <h2>选择关卡 · v1.6.4</h2>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="endlessBtn" class="secBtn">无尽模式</button>
@@ -265,7 +265,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.3</h2>
+    <h2>游戏暂停 · v1.6.4</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -1910,6 +1910,7 @@ function bankRunSouls(cleared) {
 const stats = {
   maxHp: 100, dmgMul: 1, dmgAdd: 0, cdMul: 1, rangeMul: 1,
   speed: 6, killHeal: 0, damageTakenMul: 1, crit: 0, critMul: 2, expMul: 1,
+  fire: 0, ice: 0, thunder: 0,
   pierce: 0, deathBlast: 0, thorns: 0, killDmg: 0, killDmgGain: 0, hurtCdAdd: 0,
   /* 武器分支：近战 / 弓各自的增益，避免两把武器吃同一套加成 */
   meleeMul: 1, bowMul: 1, extraArrows: 0, arrowBlast: 0, knockMul: 1, soulGain: 1
@@ -2296,6 +2297,34 @@ function resetInputs() {
   attackHeld = false; attackQueued = false; attackPointerId = null;
   for (const code of Object.keys(keys)) delete keys[code];
 }
+/* 元素附魔：火（持续灼烧）、冰（冻结）、雷（弹射） */
+function applyElements(e, dealt, baseDmg) {
+  const u = e.userData;
+  if (stats.fire > 0) {
+    const dps = 3 * stats.fire;
+    u.burnDps = Math.max(u.burnDps || 0, dps);
+    u.burnT = Math.max(u.burnT || 0, 3);
+  }
+  if (stats.ice > 0 && Math.random() < 0.35) {
+    u.stun = Math.max(u.stun || 0, 0.35);
+    spawnDamageText(e.position.x, 1.9, e.position.z, '冻结', 'crit');
+  }
+  if (stats.thunder > 0) {
+    let best = null, bestD = 2.4;
+    for (const other of enemies) {
+      if (other === e || other.userData.hp <= 0) continue;
+      const od = Math.hypot(other.position.x - e.position.x, other.position.z - e.position.z);
+      if (od < bestD) { bestD = od; best = other; }
+    }
+    if (best) {
+      const td = Math.max(1, Math.round(baseDmg * 0.45 * stats.thunder));
+      best.userData.hp -= td;
+      best.userData.hit = 0.12;
+      spawnDamageText(best.position.x, 1.5, best.position.z, td, 'crit');
+      spawnBurst(best.position.x, 1.1, best.position.z, 'crit', 4, 3);
+    }
+  }
+}
 function doDash() {
   if (gameState !== 'playing' || paused || dashCd > 0 || dashTime > 0) return false;
   const mx = moveX, mz = moveZ;
@@ -2625,6 +2654,7 @@ level = 1; exp = 0; expNext = 5;
   stats.speed = 6; stats.killHeal = 0;
   stats.damageTakenMul = 1;
   stats.crit = 0; stats.critMul = 2; stats.expMul = 1; stats.comboDmg = 0;
+  stats.fire = 0; stats.ice = 0; stats.thunder = 0;
   stats.pierce = 0; stats.deathBlast = 0; stats.thorns = 0;
   stats.killDmg = 0; stats.killDmgGain = 0; stats.hurtCdAdd = 0;
   /* 武器分支相关字段必须每局清零，否则上一局的加成会漏到下一局 */
@@ -2776,7 +2806,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.3<br>` +
+    `游戏版本：v1.6.4<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -3205,6 +3235,9 @@ document.addEventListener('visibilitychange', () => {
 const ALTAR_OFFERS = [
   { id: 'heal', icon: '❤️', name: '回春', cost: 10, desc: '回复 45% 最大生命', apply: () => { hp = Math.min(stats.maxHp, hp + stats.maxHp * 0.45); } },
   { id: 'forge', icon: '🔥', name: '淬炼', cost: 12, desc: '本局伤害 +8%（可反复叠加）', apply: () => { stats.dmgMul *= 1.08; } },
+  { id: 'firebrand', icon: '🔥', name: '火焰附魔', cost: 12, r: 2, desc: '命中点燃敌人：每秒 3 点伤害，持续 3 秒（可叠加层数）', apply: () => { stats.fire += 1; } },
+  { id: 'frostbrand', icon: '❄️', name: '冰霜附魔', cost: 12, r: 2, desc: '命中时 35% 概率冻结敌人 0.35 秒', apply: () => { stats.ice += 1; } },
+  { id: 'thunderbrand', icon: '⚡', name: '雷链附魔', cost: 14, r: 3, desc: '命中时对 2.4 范围内的另一个敌人弹射 45% 伤害', apply: () => { stats.thunder += 1; } },
   { id: 'bloodblade', icon: '🩸', name: '血刃', cost: 11, r: 2, desc: '击杀回复 +3 生命，暴击率 +3%', apply: () => { stats.killHeal += 3; stats.crit = Math.min(0.75, stats.crit + 0.03); } },
   { id: 'ironwill', icon: '🛡', name: '铁意', cost: 10, r: 1, desc: '受到伤害 -8%，最大生命 +10', apply: () => { stats.damageTakenMul *= 0.92; stats.maxHp += 10; hp = Math.min(stats.maxHp, hp + 10); } },
   { id: 'frenzy', icon: '🌀', name: '狂热', cost: 12, r: 3, desc: '连击每达 5 层，本局伤害 +2%（最多 +40%）', apply: () => { stats.comboDmg = (stats.comboDmg || 0) + 0.02; } },
@@ -3744,6 +3777,7 @@ sfxSpearSwing();
     e.userData.hit = 0.16;
     e.userData.hitCrit = isCrit;
     spawnDamageText(e.position.x, 1.5 * (e.userData.baseScale || 1), e.position.z, dealt, isCrit ? 'crit' : 'hit');
+    applyElements(e, dealt, dmg);
     hitAny = true;
     if (isCrit) critAny = true;
 const knock = (w.knock || 0) * stats.knockMul * (e.userData.type === 'elite' ? 0.15 : 1);
@@ -4066,6 +4100,19 @@ const d2 = dx * dx + dz * dz;
       const d = Math.hypot(dx, dz);
 
       e.userData.stun = Math.max(0, e.userData.stun - dt);
+      /* 灼烧持续伤害：每 0.5 秒结算一次，避免每帧飘字刷屏 */
+      if (e.userData.burnT > 0) {
+        e.userData.burnT -= dt;
+        e.userData.burnTick = (e.userData.burnTick || 0) - dt;
+        if (e.userData.burnTick <= 0) {
+          e.userData.burnTick = 0.5;
+          const bdmg = Math.max(1, Math.round((e.userData.burnDps || 0) * 0.5));
+          e.userData.hp -= bdmg;
+          spawnDamageText(e.position.x, 1.7, e.position.z, bdmg, 'hit');
+          spawnBurst(e.position.x, 0.8, e.position.z, 'crit', 2, 1.6);
+        }
+        if (e.userData.burnT <= 0) e.userData.burnDps = 0;
+      }
 
       if (e.userData.kx || e.userData.kz) {
         e.position.x += e.userData.kx * dt;
@@ -4320,6 +4367,7 @@ if (dx * dx + dz * dz > hitRadius * hitRadius) continue;
       u.hit = 0.16;
       u.hitCrit = a.crit;
       spawnDamageText(ex, 1.5 * (u.baseScale || 1), ez, arrowDealt, a.crit ? 'crit' : 'hit');
+      applyElements(e, arrowDealt, a.damage);
       if (stats.arrowBlast > 0) {
         const bdmg = Math.round(a.damage * (0.45 + 0.1 * stats.arrowBlast));
         for (const other of enemies) {
@@ -4706,7 +4754,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.3`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.4`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
@@ -4738,6 +4786,8 @@ window.__dbg = () => ({
   stats: Object.assign({}, stats)
 });
 window.__dbgEnemies = () => enemies;
+/* 调试钩子：直接设定元素附魔等级，方便自测 */
+window.__dbgElem = (id, lv) => { if (['fire','ice','thunder'].includes(id)) stats[id] = lv | 0; };
 updateUI();
 animate();
 
