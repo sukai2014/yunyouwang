@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.1</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -234,7 +234,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.1</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.2</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -255,7 +255,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.1</h2>
+    <h2>选择关卡 · v1.6.2</h2>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="endlessBtn" class="secBtn">无尽模式</button>
@@ -265,12 +265,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.1</h2>
+    <h2>游戏暂停 · v1.6.2</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
     <button id="pauseKeysBtn" class="secBtn">自定义键位</button>
     <button id="pauseTouchKeysBtn" class="secBtn">触屏键位</button>
+    <button id="autoAtkBtn" class="secBtn">自动攻击：关</button>
     <button id="qualityBtn" class="secBtn">画质：自动</button>
     <button id="fpsBtn" class="secBtn">帧率：60</button>
 <button id="btnReplayPause" class="secBtn">重玩本关</button>
@@ -1690,6 +1691,21 @@ let altarOpen = false;
 let waveTheme = null;
 let combo = 0, comboTimer = 0;
 let historyBestCombo = 0;
+/* 自动攻击：手机单手/挂机时自动挥击最近的敌人 */
+let autoAttack = false;
+try { autoAttack = localStorage.getItem('dungeon_autoattack') === '1'; } catch (e) { autoAttack = false; }
+/* 武器熟练度：累计击杀解锁三档永久增伤 */
+const MASTERY_STEPS = [40, 120, 300];
+let weaponKills = {};
+try { weaponKills = JSON.parse(localStorage.getItem('dungeon_weapon_kills') || '{}') || {}; } catch (e) { weaponKills = {}; }
+function weaponMasteryLevel(id) {
+  const k = weaponKills[id] || 0;
+  let lv = 0;
+  for (const st of MASTERY_STEPS) if (k >= st) lv++;
+  return lv;
+}
+function weaponMasteryMul(id) { return 1 + 0.04 * weaponMasteryLevel(id); }
+function saveWeaponKills() { try { localStorage.setItem('dungeon_weapon_kills', JSON.stringify(weaponKills)); } catch (e) {} }
 /* 成就：跨局累积的小目标，解锁时弹提示并存本机 */
 const ACHS = [
   { id: 'kill50', name: '初露锋芒', desc: '累计击杀 50 只' },
@@ -2456,7 +2472,8 @@ function fillPauseStats() {
     `本局输出：<b>${Math.round(damageDealt)}</b> · 承受：<b>${Math.round(damageTaken)}</b> · 最高连击：<b>${bestCombo}</b>${bestCombo >= historyBestCombo && bestCombo > 0 ? ' <span style="color:#ffd54f">（新纪录！）</span>' : ` · 历史最佳连击：<b>${historyBestCombo}</b>`}`,
     `难度：<b>${(DIFFS[difficulty] || DIFFS.normal).name}</b> · 已选强化：<b>${pickedUpgrades.length ? pickedUpgrades.join('、') : '暂无'}</b>`,
     mech ? `关卡机制：<b>${mech.name}</b> · ${mech.desc}` : '关卡机制：<b>无</b>（标准场地）',
-    `成就：<b>${achCount()}/${ACHS.length}</b> · 累计击杀：<b>${lifetimeKills}</b>`
+    `成就：<b>${achCount()}/${ACHS.length}</b> · 累计击杀：<b>${lifetimeKills}</b>`,
+    `武器熟练度：<b>${WEAPONS.map(w => `${w.name} Lv${weaponMasteryLevel(w.id)}`).join(' · ')}</b> · 自动攻击：<b>${autoAttack ? '开' : '关'}</b>`
   ];
   pauseStatsEl.innerHTML = lines.map(l => `<div class="psLine">${l}</div>`).join('');
 }
@@ -2757,7 +2774,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.1<br>` +
+    `游戏版本：v1.6.2<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -2892,6 +2909,20 @@ function toggleMute() {
   applyMute();
   if (!muted) sfxClick();
 }
+function updateAutoAtkLabel() {
+  const b = document.getElementById('autoAtkBtn');
+  if (b) b.textContent = `自动攻击：${autoAttack ? '开' : '关'}`;
+}
+document.getElementById('autoAtkBtn').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  autoAttack = !autoAttack;
+  try { localStorage.setItem('dungeon_autoattack', autoAttack ? '1' : '0'); } catch (err) {}
+  updateAutoAtkLabel();
+  showToast(autoAttack ? '自动攻击已开启：靠近敌人自动出手' : '自动攻击已关闭');
+  sfxClick();
+});
+updateAutoAtkLabel();
 document.getElementById('qualityBtn').addEventListener('pointerdown', e => {
   e.preventDefault();
   initAudio();
@@ -3642,7 +3673,7 @@ function attack() {
 const w = currentWeapon;
   const range = w.range * stats.rangeMul;
   const comboBonus = 1 + Math.min(0.4, (stats.comboDmg || 0) * Math.floor(combo / 5));
-  let dmg = Math.ceil((w.dmg * stats.dmgMul * (1 + stats.killDmg) + stats.dmgAdd) * comboBonus);
+  let dmg = Math.ceil((w.dmg * stats.dmgMul * (1 + stats.killDmg) + stats.dmgAdd) * comboBonus * weaponMasteryMul(w.id));
   if (w.type === 'melee') dmg = Math.ceil(dmg * stats.meleeMul);
   else if (w.type === 'bow') dmg = Math.ceil(dmg * stats.bowMul);
 let isCrit = false;
@@ -3970,6 +4001,16 @@ player.position.z += moveVelZ * dt;
 
     attackCooldown -= dt;
     const attackDown = attackHeld || keys[bindings.attack];
+if (autoAttack && !attackDown && !attackQueued && attackCooldown <= 0) {
+      /* 自动攻击：范围内有敌人就出手（弓由 attack() 内部自动瞄准最近目标） */
+      let near = false;
+      const rr = currentWeapon.range * stats.rangeMul;
+      for (const en of enemies) {
+        if (en.userData.hp <= 0) continue;
+        if (Math.hypot(en.position.x - player.position.x, en.position.z - player.position.z) <= rr + 0.4) { near = true; break; }
+      }
+      if (near) attackQueued = true;
+    }
 if ((attackQueued || attackDown) && attackCooldown <= 0) {
 attackQueued = false;
       const cd = currentWeapon.cd * stats.cdMul;
@@ -4443,6 +4484,14 @@ spawnBurst(ex, 0.9, ez, key, 6, 3.0);
         comboTimer = 2.4;
         if (combo > bestCombo) bestCombo = combo;
         bumpLifetimeKills();
+        const wid = currentWeapon.id;
+        const beforeLv = weaponMasteryLevel(wid);
+        weaponKills[wid] = (weaponKills[wid] || 0) + 1;
+        saveWeaponKills();
+        if (weaponMasteryLevel(wid) > beforeLv) {
+          showToast(`武器熟练度提升 · ${currentWeapon.name} 增伤 +4%`);
+          sfxHit(true, true);
+        }
         if (combo >= 30) unlockAch('combo30');
         if (combo > historyBestCombo) {
           historyBestCombo = combo;
@@ -4655,7 +4704,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.1`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.2`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
