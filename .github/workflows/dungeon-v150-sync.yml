@@ -1,0 +1,25 @@
+name: dungeon-v150-sync
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 拉取 v1.5.0 游戏文件并校验
+        run: |
+          curl -sSfL "https://aka.doubaocdn.com/s/lCK1mQ7XZV" -o games/dungeon/index.html
+          echo "90b90dd33ab7eb3772bfa39b980046ca  games/dungeon/index.html" | md5sum -c -
+      - name: 就地升站点卡片
+        run: |
+          curl -sSfL "https://aka.doubaocdn.com/s/hbHJHaztSq" -o /tmp/patch_site_150.py
+          python3 /tmp/patch_site_150.py
+      - name: 提交并推送
+        run: |
+          git config user.name suka2014
+          git config user.email 2196098796@qq.com
+          git add games/dungeon/index.html index.html
+          git commit -m "feat(dungeon): v1.5.0 灵魂祭坛/永久天赋/无尽模式/词缀挑战/主题波/护盾怪/续关/帧率"
+          git push
