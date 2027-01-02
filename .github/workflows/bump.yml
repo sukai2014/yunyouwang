@@ -1,4 +1,4 @@
-name: bump-versions-4
+name: bump-versions-5
 on:
   push:
     paths:
@@ -14,28 +14,26 @@ jobs:
         run: |
           python3 - <<'PY'
           import io
-          def sub(path, pairs):
-              s = io.open(path, encoding='utf-8').read()
-              for a, b in pairs:
-                  assert a in s, (path, a)
-                  s = s.replace(a, b)
-              io.open(path, 'w', encoding='utf-8').write(s)
-          sub('index.html', [
-              ("version:'v2.1.0'", "version:'v2.2.0'"),
-              ('五系 23 项科技树', '五系 28 项交叉科技树'),
-              ('10 种建筑、', '12 种建筑与强化版、'),
-              ("SITE_VERSION='v1.6.7'", "SITE_VERSION='v1.6.8'"),
-              ("siteVer.textContent='站点 v1.6.7'", "siteVer.textContent='站点 v1.6.8'"),
-              ('站点版本 v1.6.7', '站点版本 v1.6.8'),
-          ])
-          sub('games/conquest/index.html', [
-              ('?v=2.1.0', '?v=2.2.0'),
-              ('战役部署 · V2.1.0', '战役部署 · V2.2.0'),
-          ])
+          p = 'games/conquest/index.html'
+          s = io.open(p, encoding='utf-8').read()
+          print('game html: v2.0.0 tags =', s.count('?v=2.0.0'), '| title V2.0.0 =', s.count('V2.0.0'))
+          s = s.replace('?v=2.0.0', '?v=2.2.0').replace('?v=2.1.0', '?v=2.2.0')
+          s = s.replace('V2.0.0', 'V2.2.0').replace('V2.1.0', 'V2.2.0')
+          io.open(p, 'w', encoding='utf-8').write(s)
+
+          p2 = 'index.html'
+          s = io.open(p2, encoding='utf-8').read()
+          print('site root: card v2.0.0 =', s.count("version:'v2.0.0'"), '| site ver 1.6.7 =', s.count('v1.6.7'))
+          s = s.replace("version:'v2.1.0'", "version:'v2.2.0'").replace("version:'v2.0.0'", "version:'v2.2.0'")
+          s = s.replace('14 项政策与五系 18 项科技树', '14 项政策与五系 28 项交叉科技树、12 种建筑可强化')
+          s = s.replace('五系 23 项科技树', '五系 28 项交叉科技树')
+          s = s.replace('10 种建筑', '12 种建筑')
+          s = s.replace('v1.6.7', 'v1.6.8')
+          io.open(p2, 'w', encoding='utf-8').write(s)
           PY
           git config user.name "doubao-bot"
           git config user.email "bot@users.noreply.github.com"
           git rm -q .github/workflows/bump.yml
           git add -A
-          git commit -m "chore: 站点卡片与游戏 HTML 升至 v2.2.0（缓存参数同步）"
+          git commit -m "chore: 站点卡片与游戏 HTML 升至 v2.2.0（缓存参数同步）" || echo "nothing to commit"
           git push
