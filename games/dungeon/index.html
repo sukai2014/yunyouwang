@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.4.0</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.5.0</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -49,6 +49,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 .upCard h3{margin:6px 0 5px;font-size:14px;color:#4fc3f7}
 .upCard p{margin:0;font-size:11px;line-height:1.4;opacity:.92}
 .upStack{margin-top:6px;font-size:10px;color:#ffd54f;letter-spacing:.5px}
+#altarScreen{z-index:24}
+#altarList{display:grid;grid-template-columns:repeat(2,minmax(130px,190px));gap:10px;margin:4px 0 10px}
+.altarCard{padding:12px 10px;border-radius:14px;border:2px solid rgba(186,104,200,.65);background:linear-gradient(160deg,#2a1c3a,#171022);color:#fff;text-align:center;cursor:pointer;touch-action:none}
+.altarCard.off{opacity:.42;filter:grayscale(.6)}
+.altarCard h3{margin:4px 0 4px;font-size:14px;color:#e1bee7}
+.altarCard p{margin:0;font-size:11px;line-height:1.45;opacity:.92}
+.altarCost{margin-top:6px;font-size:12px;color:#ce93d8;font-weight:700}
+#altarSouls{font-size:13px;color:#b39ddb;margin:0 0 8px}
+#talentScreen{z-index:26}
+#talentSouls{font-size:13px;color:#b39ddb;margin:0 0 10px}
+#talentList{width:100%;max-width:430px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.talentRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(186,104,200,.35);text-align:left}
+.talentRow .tn{font-size:13px;font-weight:700;color:#e1bee7}
+.talentRow .td{font-size:11px;color:#c7d7e2;line-height:1.45}
+.talentBuy{padding:7px 12px;border-radius:10px;border:1px solid rgba(79,195,247,.6);background:rgba(79,195,247,.18);color:#dff6ff;font-size:12px;font-weight:700;touch-action:manipulation;white-space:nowrap}
+.talentBuy.off{opacity:.4;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
 .overlayScreen{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;align-items:center;justify-content:flex-start;background:radial-gradient(circle at 50% 40%,rgba(16,32,45,.72),rgba(5,10,16,.95));backdrop-filter:blur(2px);padding:16px;text-align:center;overflow-y:auto}
 /* 用伪元素吃掉多余空间来居中：内容比屏幕高时（横屏手机）不会把顶部标题顶出屏幕外 */
 .overlayScreen::before,.overlayScreen::after{content:'';display:block;flex:0 0 0;width:0;overflow:hidden}
@@ -68,6 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 #startScreen.hide{display:none}
 #startTitle{font-size:34px;font-weight:900;letter-spacing:3px;color:#4fc3f7;text-shadow:0 0 18px rgba(0,229,255,.6),0 2px 0 #000;margin-bottom:6px}
 #startSub{font-size:14px;color:#ffd54f;margin-bottom:14px;letter-spacing:1px}
+#startTipsShort{display:none;font-size:10.5px;color:#9fb3c2;line-height:1.4;margin-bottom:4px;max-width:700px;text-align:center}
 #startTips{font-size:12px;line-height:1.8;color:rgba(255,255,255,.88);margin-bottom:20px;background:rgba(0,0,0,.35);padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.12);max-width:390px}
 #deviceBadge{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:12px;background:rgba(79,195,247,.16);border:1px solid rgba(79,195,247,.4);color:#80e5ff;font-size:11px;font-weight:700}
 .deviceHelp{padding-bottom:5px;margin-bottom:5px;border-bottom:1px solid rgba(255,255,255,.12);color:#fff}
@@ -146,7 +163,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 }
 /* 横屏小屏：说明分两栏，四个按钮一屏放得下，不用上下滑 */
 @media(max-height:430px) and (orientation:landscape){
-  #startTips{column-count:2;column-gap:16px;text-align:left;max-width:620px;font-size:10.5px;line-height:1.42}
+  #startTips{display:none}
+  #startTipsShort{display:block}
   #deviceBadge{font-size:10.5px}
   /* 结算页四个按钮，横屏把数据分两栏、按钮压紧才能一屏放下 */
   #resultScreen{padding:12px 16px}
@@ -155,14 +173,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   #resultScreen .bigBtn{padding:9px 34px;font-size:16px;margin:4px}
   #resultScreen .secBtn{padding:7px 20px;font-size:13px;margin:4px}
   /* 选关：横屏改成 5 列 2 行，10 关一屏放完，不用滑 */
-  #levelScreen{padding:8px 14px}
-  #levelScreen h2{font-size:18px;margin-bottom:6px}
-  #levelGrid{grid-template-columns:repeat(5,minmax(92px,1fr));gap:6px;max-width:760px;margin-bottom:6px}
+  #levelScreen{padding:6px 14px}
+  #levelScreen h2{font-size:17px;margin:2px 0 4px}
+  #levelGrid{grid-template-columns:repeat(5,minmax(88px,1fr));gap:5px;max-width:760px;margin-bottom:4px}
   .levelCard{min-height:74px;padding:6px 5px}
   .lvTitle{font-size:13.5px}
   .lvWaves{font-size:10px;margin-top:1px}
   .lvBest,.lvMech{font-size:9.5px;margin-top:1px}
-  #levelScreen .secBtn{padding:7px 18px;font-size:13px;margin:4px}
+  #levelScreen .secBtn{padding:5px 12px;font-size:12px;margin:2px}
+  /* 暂停菜单：横屏把说明压掉，7 个按钮一屏放下不用滑 */
+  #pauseMenu{padding:8px 14px}
+  #pauseMenu h2{font-size:17px;margin:2px 0 4px}
+  #pauseHint{display:none}
+  #pauseStats{font-size:11px;line-height:1.4;margin-bottom:4px}
+  #pauseMenu .bigBtn{padding:8px 30px;font-size:15px;margin:3px}
+  #pauseMenu .secBtn{padding:6px 16px;font-size:12px;margin:3px}
 }
 </style>
 </head>
@@ -198,36 +223,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.4.0</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.5.0</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
       <div id="desktopHelp" class="deviceHelp">使用键盘移动与攻击，可在下方自定义键位</div>
-站立攻击会自动瞄准最近敌人，移动中保留朝向；按住疾跑键或把摇杆推到底可以加速<br>
+站立攻击会自动瞄准最近敌人，移动中保留朝向；摇杆推到底或按住疾跑键加速<br>
       每关多波次，击杀升级三选一；精英带随机词缀，第 4/5/9 关各有专属场地机制<br>
-      第 10 关最终波会出现「深渊主宰」，手机卡顿时可在暂停菜单切换画质
+      每 3 波是一个主题波（远程齐射 / 自爆虫潮 / 铁盾阵列），护盾怪打 6 下才破盾<br>
+      灵魂能在停波后的祭坛换强化，结算按进度进「天赋」永久成长；选关可开无尽模式与词缀挑战<br>
+      第 10 关最终波出现「深渊主宰」，卡顿时可在暂停菜单切画质与帧率
     </div>
+    <div id="startTipsShort">站立攻击自动瞄准 · 摇杆推到底加速 · 每 3 波主题波 · 灵魂换强化、结算进天赋 · 选关有无尽模式与词缀挑战</div>
     <button id="startBtn" class="bigBtn">开始游戏</button>
     <button id="startKeysBtn" class="secBtn">自定义键位</button>
     <button id="startTouchKeysBtn" class="secBtn">触屏键位</button>
     <button id="startLoadoutBtn" class="secBtn">武器背包</button>
+    <button id="continueRunBtn" class="secBtn" hidden>继续上次</button>
+    <button id="talentBtn" class="secBtn">天赋 · 💠0</button>
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.4.0</h2>
+    <h2>选择关卡 · v1.5.0</h2>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
+    <button id="endlessBtn" class="secBtn">无尽模式</button>
+    <button id="challengeBtn" class="secBtn">词缀挑战：关</button>
     <button id="btnSelectBack" class="secBtn">返回主页</button>
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.4.0</h2>
+    <h2>游戏暂停 · v1.5.0</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
     <button id="pauseKeysBtn" class="secBtn">自定义键位</button>
     <button id="pauseTouchKeysBtn" class="secBtn">触屏键位</button>
     <button id="qualityBtn" class="secBtn">画质：自动</button>
+    <button id="fpsBtn" class="secBtn">帧率：60</button>
 <button id="btnReplayPause" class="secBtn">重玩本关</button>
     <button id="btnExitPause" class="secBtn">退出选关</button>
   </div>
@@ -280,6 +313,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
     <button id="btnReplayRes" class="bigBtn">重玩</button>
     <button id="resultLoadoutBtn" class="secBtn">武器背包</button>
     <button id="btnExitRes" class="secBtn">退出选关</button>
+  </div>
+
+  <div id="talentScreen" class="overlayScreen">
+    <h2>天赋 · 永久成长</h2>
+    <p id="talentSouls"></p>
+    <div id="talentList"></div>
+    <button id="closeTalentBtn" class="bigBtn">离开</button>
+  </div>
+
+  <div id="altarScreen" class="overlayScreen">
+    <h2>灵魂祭坛</h2>
+    <p id="altarSouls"></p>
+    <div id="altarList"></div>
+    <button id="altarSkip" class="secBtn">直接开下一波</button>
   </div>
 
   <div id="upgradeModal">
@@ -1284,7 +1331,11 @@ rangedGlow: mat(0xb388ff, 0.1, 0.2, 0xb388ff, 2.4),
   eliteEye: mat(0xff1744, 0.1, 0.2, 0xff1744, 3.0),
   bombBody: mat(0xb8471a, 0.5, 0.5),
   bombDark: mat(0x3a1a10, 0.4, 0.7),
-  bombCore: mat(0xff8a1e, 0.1, 0.2, 0xff6a00, 2.6)
+  bombCore: mat(0xff8a1e, 0.1, 0.2, 0xff6a00, 2.6),
+  shieldBody: mat(0x37474f, 0.5, 0.5),
+  shieldPlate: mat(0x90a4ae, 0.85, 0.25),
+  shieldGlow: mat(0x80d8ff, 0.1, 0.2, 0x80d8ff, 2.4),
+  shieldDark: mat(0x1b2328, 0.45, 0.6)
 };
 
 function buildMeleeEnemy() {
@@ -1370,6 +1421,36 @@ addMesh(g, G('e3_ear', () => new THREE.ConeGeometry(0.08, 0.32, 4)), darkMat, -0
   }
   g.userData.flashMats = flash;
   g.userData.ownMats = [bodyMat, darkMat, blade];
+  return g;
+}
+
+function buildShieldEnemy() {
+  const g = new THREE.Group();
+  const body = EM.shieldBody.clone();
+  const plate = EM.shieldPlate.clone();
+  const dark = EM.shieldDark.clone();
+  const glow = EM.shieldGlow.clone();
+  const flash = [flashEntry(body), flashEntry(plate), flashEntry(dark)];
+  addMesh(g, G('e5_body', () => new THREE.BoxGeometry(0.78, 0.9, 0.6)), body, 0, 0.85, 0, 0, 0, 0, true);
+  addMesh(g, G('e5_head', () => new THREE.BoxGeometry(0.44, 0.34, 0.42)), dark, 0, 1.42, 0.05, 0, 0, 0, true);
+  addMesh(g, G('e5_eye', () => new THREE.BoxGeometry(0.1, 0.05, 0.04)), glow, -0.1, 1.45, 0.27, 0, 0, 0, false);
+  addMesh(g, G('e5_eye', () => new THREE.BoxGeometry(0.1, 0.05, 0.04)), glow, 0.1, 1.45, 0.27, 0, 0, 0, false);
+  /* 正面大盾：被打时整体发亮，破盾后隐藏 */
+  const shield = new THREE.Mesh(G('e5_shield', () => new THREE.BoxGeometry(1.15, 1.5, 0.12)), plate);
+  shield.position.set(0, 0.98, 0.55);
+  shield.castShadow = true;
+  g.add(shield);
+  const rim = new THREE.Mesh(G('e5_rim', () => new THREE.BoxGeometry(1.28, 0.12, 0.16)), glow);
+  rim.position.set(0, 1.68, 0.56);
+  g.add(rim);
+  for (const side of [-1, 1]) {
+    addMesh(g, G('e5_leg', () => new THREE.CylinderGeometry(0.13, 0.11, 0.5, 6)), dark, side * 0.24, 0.25, 0, 0, 0, 0, false);
+    addMesh(g, G('e5_pad', () => new THREE.SphereGeometry(0.17, 8, 6)), plate, side * 0.48, 1.2, 0, 0, 0, 0, false);
+  }
+  g.userData.shieldMesh = shield;
+  g.userData.shieldRim = rim;
+  g.userData.flashMats = flash;
+  g.userData.ownMats = [body, plate, dark, glow];
   return g;
 }
 
@@ -1568,10 +1649,156 @@ let stepSoundTimer = 0, heartTimer = 0;
 let level = 1, exp = 0, expNext = 5;
 let pickedUpgrades = [];
 let upgradeStacks = {};
+let runSouls = 0;
+let altarOpen = false;
+let waveTheme = null;
+let combo = 0, comboTimer = 0;
+let endlessMode = false;
+let challengeOn = false;
+let activeChallenge = null;
+let metaSouls = 0;
+let talents = { hp: 0, dmg: 0, soul: 0 };
+let fpsCap = 60;
+try {
+  metaSouls = parseInt(localStorage.getItem('dungeon_souls') || '0', 10) || 0;
+  const t = JSON.parse(localStorage.getItem('dungeon_talents') || '{}') || {};
+  talents = { hp: t.hp | 0, dmg: t.dmg | 0, soul: t.soul | 0 };
+  fpsCap = localStorage.getItem('dungeon_fps') === '30' ? 30 : 60;
+} catch (e) {}
+function saveMeta() {
+  try {
+    localStorage.setItem('dungeon_souls', String(metaSouls));
+    localStorage.setItem('dungeon_talents', JSON.stringify(talents));
+  } catch (e) {}
+}
+/* 词缀挑战：开局随机一条，奖励的灵魂翻倍 */
+const TALENT_DEFS = [
+  { id: 'hp', name: '体魄', max: 5, cost: n => 20 + n * 15, desc: n => '起始最大生命 +' + (n * 12) },
+  { id: 'dmg', name: '锋刃', max: 5, cost: n => 25 + n * 20, desc: n => '起始伤害 +' + (n * 6) + '%' },
+  { id: 'soul', name: '招魂', max: 5, cost: n => 15 + n * 12, desc: n => '灵魂获取 +' + (n * 20) + '%' }
+];
+const CHALLENGES = [
+  { id: 'glass', name: '玻璃大炮', tip: '伤害 +50%，最大生命 -30%', apply: () => { stats.dmgMul *= 1.5; stats.maxHp = Math.round(stats.maxHp * 0.7); } },
+  { id: 'swift', name: '疾行', tip: '移速 +30%，受到的伤害 +20%', apply: () => { stats.speed *= 1.3; stats.damageTakenMul *= 1.2; } },
+  { id: 'ascetic', name: '苦修', tip: '最大生命 -25%，每次击杀回复 8 点', apply: () => { stats.maxHp = Math.round(stats.maxHp * 0.75); stats.killHeal += 8; } },
+  { id: 'swarm', name: '狂潮', waveMul: 1.3, tip: '每波敌人数量 +30%，灵魂翻倍', apply: () => { stats.soulGain *= 1.5; } }
+];
+const continueBtn = document.getElementById('continueRunBtn');
+const talentBtnEl = document.getElementById('talentBtn');
+const talentScreenEl = document.getElementById('talentScreen');
+const talentListEl = document.getElementById('talentList');
+const talentSoulsEl = document.getElementById('talentSouls');
+const challengeBtnEl = document.getElementById('challengeBtn');
+
+function updateMetaLabels() {
+  talentBtnEl.textContent = `天赋 · 💠${metaSouls}`;
+  try { continueBtn.hidden = !localStorage.getItem('dungeon_run'); } catch (e) { continueBtn.hidden = true; }
+  challengeBtnEl.textContent = `词缀挑战：${challengeOn ? '开' : '关'}`;
+}
+function renderTalents() {
+  talentSoulsEl.textContent = `可用灵魂：💠${metaSouls}　·　每局结束按进度结算灵魂`;
+  talentListEl.innerHTML = '';
+  TALENT_DEFS.forEach(def => {
+    const lv = talents[def.id] | 0;
+    const cost = def.cost(lv);
+    const maxed = lv >= def.max;
+    const row = document.createElement('div');
+    row.className = 'talentRow';
+    row.innerHTML = `<div><div class="tn">${def.name}　Lv.${lv}/${def.max}</div>` +
+      `<div class="td">${def.desc(lv + 1)}</div></div>`;
+    const btn = document.createElement('button');
+    btn.className = 'talentBuy' + ((maxed || metaSouls < cost) ? ' off' : '');
+    btn.textContent = maxed ? '已满级' : `💠${cost}`;
+    if (!maxed && metaSouls >= cost) {
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (metaSouls < cost) return;
+        metaSouls -= cost;
+        talents[def.id] = lv + 1;
+        saveMeta();
+        sfxClick();
+        renderTalents();
+        updateMetaLabels();
+      });
+    }
+    row.appendChild(btn);
+    talentListEl.appendChild(row);
+  });
+}
+document.getElementById('closeTalentBtn').addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  sfxClick();
+  talentScreenEl.classList.remove('show');
+});
+talentBtnEl.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  sfxClick();
+  renderTalents();
+  talentScreenEl.classList.add('show');
+});
+challengeBtnEl.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  sfxClick();
+  challengeOn = !challengeOn;
+  updateMetaLabels();
+});
+document.getElementById('endlessBtn').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  sfxClick();
+  startLevel(MAX_LEVEL, { endless: true });
+});
+continueBtn.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  sfxClick();
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem('dungeon_run') || 'null'); } catch (err) { r = null; }
+  if (!r) { clearRun(); return; }
+  startLevel(r.lv || 1, { endless: !!r.endless, resume: r });
+});
+
+/* 局内续关存档：每波开始时写一次，退出/结算时清掉 */
+function saveRun() {
+  try {
+    localStorage.setItem('dungeon_run', JSON.stringify({
+      lv: currentLevelIdx, wave, hp: Math.round(hp), endless: endlessMode,
+      challenge: activeChallenge ? activeChallenge.id : null,
+      level, exp, expNext, souls: runSouls, totalKills, elapsed: Math.round(elapsedTime || 0),
+      picks: pickedUpgrades.slice(0, 40), stacks: Object.assign({}, upgradeStacks),
+      stats: {
+        maxHp: stats.maxHp, dmgMul: stats.dmgMul, dmgAdd: stats.dmgAdd, cdMul: stats.cdMul,
+        rangeMul: stats.rangeMul, speed: stats.speed, killHeal: stats.killHeal,
+        damageTakenMul: stats.damageTakenMul, crit: stats.crit, critMul: stats.critMul,
+        expMul: stats.expMul, pierce: stats.pierce, deathBlast: stats.deathBlast,
+        thorns: stats.thorns, killDmg: stats.killDmg, killDmgGain: stats.killDmgGain,
+        hurtCdAdd: stats.hurtCdAdd, meleeMul: stats.meleeMul, bowMul: stats.bowMul,
+        extraArrows: stats.extraArrows, arrowBlast: stats.arrowBlast, knockMul: stats.knockMul,
+        soulGain: stats.soulGain
+      }
+    }));
+  } catch (e) {}
+}
+function clearRun() {
+  try { localStorage.removeItem('dungeon_run'); } catch (e) {}
+  continueBtn.hidden = true;
+}
+/* 局外结算：把本局灵魂按 40% 存进天赋池，通关额外 +10 */
+function bankRunSouls(cleared) {
+  const gain = Math.max(0, Math.round(runSouls * 0.4)) + (cleared ? 10 : 0);
+  metaSouls += gain;
+  saveMeta();
+  updateMetaLabels();
+  return gain;
+}
 const stats = {
   maxHp: 100, dmgMul: 1, dmgAdd: 0, cdMul: 1, rangeMul: 1,
   speed: 6, killHeal: 0, damageTakenMul: 1, crit: 0, critMul: 2, expMul: 1,
-  pierce: 0, deathBlast: 0, thorns: 0, killDmg: 0, killDmgGain: 0, hurtCdAdd: 0
+  pierce: 0, deathBlast: 0, thorns: 0, killDmg: 0, killDmgGain: 0, hurtCdAdd: 0,
+  /* 武器分支：近战 / 弓各自的增益，避免两把武器吃同一套加成 */
+  meleeMul: 1, bowMul: 1, extraArrows: 0, arrowBlast: 0, knockMul: 1, soulGain: 1
 };
 
 /* ---------- DOM ---------- */
@@ -1594,6 +1821,7 @@ const muteBtn = document.getElementById('muteBtn');
 const waveBanner = document.getElementById('waveBanner');
 const toastEl = document.getElementById('toast');
 const dmgLayer = document.getElementById('dmgLayer');
+const altarScreen = document.getElementById('altarScreen');
 const startScreen = document.getElementById('startScreen');
 const levelScreen = document.getElementById('levelScreen');
 const levelGrid = document.getElementById('levelGrid');
@@ -2196,10 +2424,17 @@ function spawnDamageText(x, y, z, amount, kind) {
   void el.offsetWidth;
   el.style.animation = 'dmgFloat .62s ease-out forwards';
 }
-function startLevel(idx) {
+function startLevel(idx, opts) {
+  opts = opts || {};
+  endlessMode = !!opts.endless;
   currentLevelIdx = idx;
-  maxWave = LEVELS[idx - 1].waves;
+  maxWave = endlessMode ? 999 : LEVELS[idx - 1].waves;
   levelScale = 1 + (idx - 1) * 0.15;
+  runSouls = 0;
+  altarOpen = false;
+  waveTheme = null;
+  combo = 0; comboTimer = 0;
+  altarScreen.classList.remove('show');
   /* 清掉上一关残留的提示文字，避免换关后还挂着上一关的机制说明 */
   clearTimeout(toastTimer);
   toastEl.style.opacity = 0;
@@ -2224,6 +2459,11 @@ level = 1; exp = 0; expNext = 5;
   upgradeStacks = {};
   wave = 1; waveKills = 0;
   waveTarget = 6 + (currentLevelIdx - 1) * 2;
+  if (opts.resume && (opts.resume.wave | 0) > 1) {
+    wave = opts.resume.wave | 0;
+    waveTarget = 6 + (wave - 1) * 2 + (currentLevelIdx - 1) * 2;
+    if (activeChallenge && activeChallenge.waveMul) waveTarget = Math.round(waveTarget * activeChallenge.waveMul);
+  }
   totalKills = 0; elapsedTime = 0;
   eliteSpawnedThisWave = false; eliteAlive = false;
   bossAlive = false; bossKilled = false;
@@ -2236,7 +2476,43 @@ level = 1; exp = 0; expNext = 5;
   stats.crit = 0; stats.critMul = 2; stats.expMul = 1;
   stats.pierce = 0; stats.deathBlast = 0; stats.thorns = 0;
   stats.killDmg = 0; stats.killDmgGain = 0; stats.hurtCdAdd = 0;
-  hp = stats.maxHp;
+  /* 武器分支相关字段必须每局清零，否则上一局的加成会漏到下一局 */
+  stats.meleeMul = 1; stats.bowMul = 1;
+  stats.extraArrows = 0; stats.arrowBlast = 0;
+  stats.knockMul = 1; stats.soulGain = 1;
+  /* 局外天赋 */
+  stats.maxHp += (talents.hp | 0) * 12;
+  stats.dmgMul += (talents.dmg | 0) * 0.06;
+  stats.soulGain *= 1 + (talents.soul | 0) * 0.2;
+  /* 词缀挑战 */
+  activeChallenge = null;
+  if (challengeOn && !opts.resume) {
+    activeChallenge = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+    activeChallenge.apply();
+    setTimeout(() => showToast(`词缀：${activeChallenge.name} · ${activeChallenge.tip}`), 400);
+  }
+  if (opts.resume) {
+    const r = opts.resume;
+    if (r.challenge) {
+      const c = CHALLENGES.find(x => x.id === r.challenge);
+      if (c) activeChallenge = c;
+    }
+    if (r.stats && typeof r.stats === 'object') {
+      for (const k in r.stats) {
+        if (typeof r.stats[k] === 'number' && isFinite(r.stats[k])) stats[k] = r.stats[k];
+      }
+    }
+    level = Math.max(1, r.level | 0);
+    exp = r.exp | 0;
+    expNext = Math.max(1, r.expNext | 0);
+    runSouls = Math.max(0, r.souls | 0);
+    pickedUpgrades = Array.isArray(r.picks) ? r.picks : [];
+    upgradeStacks = (r.stacks && typeof r.stacks === 'object') ? r.stacks : {};
+    hp = Math.max(1, Math.min(stats.maxHp, r.hp | 0));
+    totalKills = Math.max(0, r.totalKills | 0);
+    elapsedTime = Math.max(0, r.elapsed | 0);
+  }
+  hp = Math.max(1, Math.min(stats.maxHp, hp));
 
   weaponSlot = 0;
   applyLoadout();
@@ -2255,15 +2531,38 @@ level = 1; exp = 0; expNext = 5;
   camera.lookAt(0, 0.95, 0);
 
   updateUI();
-  showWaveBanner(`${LEVELS[idx - 1].name} · 第 1/${maxWave} 波`);
+  showWaveBanner(endlessMode
+    ? `${LEVELS[idx - 1].name} · 无尽模式 · 第 ${wave} 波`
+    : `${LEVELS[idx - 1].name} · 第 ${wave}/${maxWave} 波`);
   const mech = levelMechanic(LEVELS[idx - 1]);
   if (mech) setTimeout(() => showToast(`${mech.name}：${mech.desc}`), 700);
+  saveRun();
+  updateMetaLabels();
+  if (idx === 1 && !endlessMode && !opts.resume) {
+    let seen = false;
+    try { seen = localStorage.getItem('dungeon_tutorial') === '1'; } catch (e) {}
+    if (!seen) {
+      try { localStorage.setItem('dungeon_tutorial', '1'); } catch (e) {}
+      setTimeout(() => showToast('摇杆 / WASD 移动，按住攻击键会自动瞄准最近的敌人'), 1500);
+      setTimeout(() => showToast('升级时三选一，只会抽到当前武器用得上的强化'), 6000);
+      setTimeout(() => showToast('清完一波会开灵魂祭坛，灵魂能换强化或回血'), 11000);
+    }
+  }
   sfxWaveStart();
 }
 function nextWave() {
   wave++;
   waveKills = 0;
 waveTarget = 6 + (wave - 1) * 2 + (currentLevelIdx - 1) * 2;
+  if (activeChallenge && activeChallenge.waveMul) waveTarget = Math.round(waveTarget * activeChallenge.waveMul);
+  /* 每 3 波一个主题波：全远程 / 全自爆 / 全护盾，节奏有起伏 */
+  waveTheme = wave % 3 === 0 ? ['ranged', 'bomb', 'shield'][(wave / 3 - 1) % 3] : null;
+  if (waveTheme) {
+    const themeNames = { ranged: '远程齐射波', bomb: '自爆虫潮', shield: '铁盾阵列' };
+    setTimeout(() => showToast(`${themeNames[waveTheme]} · 这一波敌人类型集中`), 500);
+  }
+  if (endlessMode) levelScale = 1 + 0.3 + (wave - 1) * 0.05;
+  saveRun();
 hp = Math.min(stats.maxHp, hp + 20);
   spawnBurst(player.position.x, 1.0, player.position.z, 'heal', 8, 2.5);
 
@@ -2277,7 +2576,8 @@ hp = Math.min(stats.maxHp, hp + 20);
 
   spawnTimer = Math.min(spawnTimer, 0.8);
   showWaveBanner(`第 ${wave}/${maxWave} 波`);
-  if (currentLevelIdx === MAX_LEVEL && wave === maxWave) spawnBoss();
+  if (endlessMode) { if (wave % 10 === 0) spawnBoss(); }
+  else if (currentLevelIdx === MAX_LEVEL && wave === maxWave) spawnBoss();
   sfxHeal();
   sfxWaveStart();
 }
@@ -2305,6 +2605,9 @@ saveBowUnlock();
     updateLoadoutLabels();
   }
   const newRecord = win ? saveBest(currentLevelIdx, elapsedTime) : false;
+  /* 结算本局灵魂进天赋池，并清掉局内续关档 */
+  const bankedSouls = bankRunSouls(win);
+  clearRun();
 
   if (win) sfxVictory(); else sfxDefeat();
 
@@ -2314,9 +2617,11 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.4.0<br>` +
-    `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name}<br>` +
-    `波次：${win ? maxWave : wave} / ${maxWave}<br>` +
+    `游戏版本：v1.5.0<br>` +
+    (endlessMode
+      ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
+      : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name}<br>`) +
+    (endlessMode ? `` : `波次：${win ? maxWave : wave} / ${maxWave}<br>`) +
     `击杀：${totalKills}<br>` +
     `等级：Lv.${level}<br>` +
     `强化：${pickedUpgrades.length ? pickedUpgrades.join('、') : '无'}<br>` +
@@ -2329,6 +2634,10 @@ saveBowUnlock();
           : (currentLevelIdx === MAX_LEVEL ? '全部关卡已通关！' : '关卡已完成'))
 + '</span>'
       : '');
+  resStats.innerHTML += `<br><span style="color:#b39ddb">灵魂结算：💠${bankedSouls}　天赋池：💠${metaSouls}</span>`;
+  if (activeChallenge) {
+    resStats.innerHTML += `<br><span style="color:#ffca28">词缀：${activeChallenge.name} · ${activeChallenge.tip}</span>`;
+  }
   if (bowJustUnlocked) {
     resStats.innerHTML += '<br><span style="color:#69f0ae">新武器「弓箭」已解锁，可在武器背包装备！</span>';
   }
@@ -2338,7 +2647,7 @@ saveBowUnlock();
   /* 通关且还有下一关时，主按钮给“下一关”，重玩降为次要按钮 */
   const nextBtn = document.getElementById('btnNextRes');
   const replayBtn = document.getElementById('btnReplayRes');
-  const canNext = win && currentLevelIdx < MAX_LEVEL;
+  const canNext = win && currentLevelIdx < MAX_LEVEL && !endlessMode;
   nextBtn.hidden = !canNext;
   if (canNext) {
     nextBtn.className = 'bigBtn';
@@ -2449,6 +2758,14 @@ document.getElementById('qualityBtn').addEventListener('pointerdown', e => {
   cycleQuality();
   sfxClick();
 });
+document.getElementById('fpsBtn').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  initAudio();
+  fpsCap = fpsCap === 60 ? 30 : 60;
+  try { localStorage.setItem('dungeon_fps', String(fpsCap)); } catch (err) {}
+  document.getElementById('fpsBtn').textContent = `帧率：${fpsCap}`;
+  sfxClick();
+});
 pauseBtn.addEventListener('pointerdown', e => {
   e.preventDefault();
   openPauseMenu();
@@ -2486,6 +2803,8 @@ document.getElementById('btnExitPause').addEventListener('pointerdown', e => {
   e.preventDefault();
   initAudio();
   sfxClick();
+  bankRunSouls(false);
+  clearRun();
   showLevelSelect();
 });
 document.getElementById('btnReplayRes').addEventListener('pointerdown', e => {
@@ -2505,6 +2824,7 @@ document.getElementById('btnExitRes').addEventListener('pointerdown', e => {
   e.preventDefault();
   initAudio();
   sfxClick();
+  updateMetaLabels();
   showLevelSelect();
 });
 
@@ -2703,6 +3023,58 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+/* ---------- 灵魂祭坛：每波清完后用击杀攒的灵魂换东西 ---------- */
+const ALTAR_OFFERS = [
+  { id: 'heal', icon: '❤️', name: '回春', cost: 10, desc: '回复 45% 最大生命', apply: () => { hp = Math.min(stats.maxHp, hp + stats.maxHp * 0.45); } },
+  { id: 'forge', icon: '🔥', name: '淬炼', cost: 12, desc: '本局伤害 +8%（可反复叠加）', apply: () => { stats.dmgMul *= 1.08; } },
+  { id: 'swift', icon: '⚡', name: '疾行', cost: 9, desc: '本局移速 +6%、冷却 -5%', apply: () => { stats.speed *= 1.06; stats.cdMul = Math.max(0.5, stats.cdMul * 0.95); } },
+  { id: 'gift', icon: '🎁', name: '神赐', cost: 16, desc: '立刻多一次强化三选一', apply: () => { showUpgradeChoice(); } }
+];
+const altarListEl = document.getElementById('altarList');
+const altarSoulsEl = document.getElementById('altarSouls');
+function renderAltar() {
+  altarSoulsEl.textContent = `灵魂：${runSouls}　（击杀攒灵魂，清完一波才能献祭）`;
+  altarListEl.innerHTML = '';
+  for (const o of ALTAR_OFFERS) {
+    const can = runSouls >= o.cost;
+    const card = document.createElement('div');
+    card.className = 'altarCard' + (can ? '' : ' off');
+    card.innerHTML = `<div class="upIcon">${o.icon}</div><h3>${o.name}</h3><p>${o.desc}</p><div class="altarCost">${o.cost} 灵魂</div>`;
+    card.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!altarOpen || runSouls < o.cost) { sfxClick(); return; }
+      runSouls -= o.cost;
+      sfxUpgradePick();
+      const isGift = o.id === 'gift';
+      closeAltar(isGift);
+      o.apply();
+      if (isGift) showUpgradeChoice();
+    });
+    altarListEl.appendChild(card);
+  }
+}
+function openAltar() {
+  altarOpen = true;
+  paused = true;
+  resetInputs();
+  renderAltar();
+  altarScreen.classList.add('show');
+  sfxWaveStart();
+}
+function closeAltar(skipNext) {
+  altarOpen = false;
+  altarScreen.classList.remove('show');
+  if (!skipNext) {
+    paused = false;
+    nextWave();
+  }
+}
+document.getElementById('altarSkip').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  closeAltar(false);
+});
+
 /* ---------- 肉鸽升级 ---------- */
 const UPGRADES = [
   { icon: '🔥', name: '狂战之怒', desc: '攻击伤害 +30%', color: '#ff7043', apply: () => { stats.dmgMul *= 1.3; } },
@@ -2715,7 +3087,13 @@ const UPGRADES = [
   { icon: '💪', name: '巨力', desc: '基础攻击伤害 +1', color: '#ffa726', apply: () => { stats.dmgAdd += 1; } },
   { icon: '💥', name: '致命一击', desc: '暴击率 +15%（最高 75%，双倍伤害）', color: '#ffd54f', apply: () => { stats.crit = Math.min(0.75, stats.crit + 0.15); } },
   { icon: '🌀', name: '经验汲取', desc: '获得经验 +25%', color: '#ba68c8', apply: () => { stats.expMul *= 1.25; } },
-  { icon: '🏹', name: '穿云箭', desc: '箭矢多穿透 1 个敌人（配合弓使用）', color: '#4dd0e1', apply: () => { stats.pierce += 1; } },
+  { icon: '🏹', name: '穿云箭', desc: '箭矢多穿透 1 个敌人（弓专属）', color: '#4dd0e1', tag: 'bow', apply: () => { stats.pierce += 1; } },
+  { icon: '🏹', name: '多重箭', desc: '每次射击多射出 1 支箭（弓专属，最多 3）', color: '#26c6da', tag: 'bow', apply: () => { stats.extraArrows = Math.min(3, stats.extraArrows + 1); } },
+  { icon: '💣', name: '爆裂箭', desc: '箭矢命中时炸开，波及 1.8 米内敌人（弓专属）', color: '#ffa270', tag: 'bow', apply: () => { stats.arrowBlast += 1; } },
+  { icon: '🎯', name: '瞄骨', desc: '弓伤害 +35%（弓专属）', color: '#4db6ac', tag: 'bow', apply: () => { stats.bowMul *= 1.35; } },
+  { icon: '🪓', name: '横扫千军', desc: '近战范围 +25%（近战专属）', color: '#ffb74d', tag: 'melee', apply: () => { stats.rangeMul *= 1.25; } },
+  { icon: '⚔️', name: '破甲', desc: '近战伤害 +35%（近战专属）', color: '#ff8a80', tag: 'melee', apply: () => { stats.meleeMul *= 1.35; } },
+  { icon: '🔨', name: '震退', desc: '击退距离 +50%（近战专属）', color: '#b0bec5', tag: 'melee', apply: () => { stats.knockMul *= 1.5; } },
   { icon: '🔪', name: '锐锋', desc: '暴击伤害 +50%（2 倍 → 2.5 倍）', color: '#ffab91', apply: () => { stats.critMul += 0.5; } },
   { icon: '☠️', name: '尸爆', desc: '击杀时尸体爆炸，波及 2.4 米内敌人', color: '#a1887f', apply: () => { stats.deathBlast += 1; } },
   { icon: '🌵', name: '荆棘', desc: '受击时对身边敌人反弹伤害', color: '#8d6e63', apply: () => { stats.thorns += 1; } },
@@ -2729,7 +3107,10 @@ function showUpgradeChoice() {
   resetInputs();
   sfxLevelUp();
 
-  const pool = [...UPGRADES];
+  /* 只发和当前武器搭得上的强化：带弓就不会刷近战专属 */
+  const hasMelee = equippedWeapons.some(i => WEAPONS[i].type === 'melee');
+  const hasBow = equippedWeapons.some(i => WEAPONS[i].type === 'bow');
+  const pool = UPGRADES.filter(u => !u.tag || (u.tag === 'melee' ? hasMelee : hasBow));
   const choices = [];
   for (let i = 0; i < 3 && pool.length; i++) {
     const idx = Math.floor(Math.random() * pool.length);
@@ -2778,16 +3159,36 @@ function pickEnemyType() {
   const r = Math.random();
   const t = wave + currentLevelIdx;
   if (t <= 2) return r < 0.72 ? 'melee' : (r < 0.9 ? 'fast' : 'ranged');
-  if (t <= 4) return r < 0.5 ? 'melee' : (r < 0.74 ? 'fast' : (r < 0.88 ? 'bomb' : 'ranged'));
-  if (t <= 6) return r < 0.4 ? 'melee' : (r < 0.64 ? 'fast' : (r < 0.85 ? 'bomb' : 'ranged'));
-  return r < 0.32 ? 'melee' : (r < 0.56 ? 'fast' : (r < 0.8 ? 'bomb' : 'ranged'));
+  if (t <= 4) return r < 0.46 ? 'melee' : (r < 0.66 ? 'fast' : (r < 0.82 ? 'shield' : (r < 0.92 ? 'bomb' : 'ranged')));
+  if (t <= 6) return r < 0.34 ? 'melee' : (r < 0.56 ? 'fast' : (r < 0.72 ? 'shield' : (r < 0.87 ? 'bomb' : 'ranged')));
+  return r < 0.28 ? 'melee' : (r < 0.5 ? 'fast' : (r < 0.68 ? 'shield' : (r < 0.86 ? 'bomb' : 'ranged')));
+}
+/* 护盾怪：有盾时只吃 40% 伤害；打满 6 下破盾，盾牌掉落后恢复正常伤害 */
+function absorbShield(e, dmg) {
+  const u = e.userData;
+  if (!u.shieldHits || u.shieldHits <= 0) return dmg;
+  u.shieldHits--;
+  if (u.shieldHits <= 0) {
+    if (u.shieldMesh) u.shieldMesh.visible = false;
+    if (u.shieldRim) u.shieldRim.visible = false;
+    spawnBurst(e.position.x, 1.0, e.position.z, 'crit', 14, 3.8);
+    showToast('护盾破碎');
+    sfxHit(true);
+    shake = Math.max(shake, 0.18);
+  } else if (u.shieldMesh) {
+    u.shieldMesh.material.emissive && u.shieldMesh.material.emissive.setHex(0x66ccff);
+    setTimeout(() => { try { u.shieldMesh.material.emissive.setHex(0x000000); } catch (err) {} }, 90);
+  }
+  return Math.max(1, Math.round(dmg * 0.4));
 }
 function spawnEnemy(type) {
+  if (!type && waveTheme && Math.random() < 0.7) type = waveTheme;
   type = type || pickEnemyType();
   let e;
   if (type === 'melee') e = buildMeleeEnemy();
   else if (type === 'ranged') e = buildRangedEnemy();
   else if (type === 'bomb') e = buildBombEnemy();
+  else if (type === 'shield') e = buildShieldEnemy();
   else e = buildFastEnemy();
 
   const a = Math.random() * Math.PI * 2;
@@ -2821,6 +3222,15 @@ e.userData.hp = Math.max(1, Math.round((2 + wave) * levelScale));
     e.userData.speed = (3.4 + wave * 0.12 + Math.random() * 0.4) * (0.9 + levelScale * 0.08);
     e.userData.damage = Math.round((5 + wave * 2) * levelScale);
     e.userData.hitRadius = 1.1;
+  } else if (type === 'shield') {
+    e.userData.hp = Math.max(2, Math.round((4 + wave * 1.4) * levelScale));
+    e.userData.maxHp = e.userData.hp;
+    e.userData.speed = (0.95 + wave * 0.06) * (0.9 + levelScale * 0.05);
+    e.userData.damage = Math.round((7 + wave * 2) * levelScale);
+    e.userData.hitRadius = 1.35;
+    /* 盾在时只吃 40% 伤害，打 6 下破盾；破盾后盾牌掉落 */
+    e.userData.shieldHits = 6;
+    e.userData.shieldMax = 6;
   } else if (type === 'bomb') {
     e.userData.hp = Math.max(1, Math.round((2 + wave * 0.8) * levelScale));
     e.userData.maxHp = e.userData.hp;
@@ -3051,6 +3461,8 @@ function attack() {
 const w = currentWeapon;
   const range = w.range * stats.rangeMul;
   let dmg = Math.ceil(w.dmg * stats.dmgMul * (1 + stats.killDmg) + stats.dmgAdd);
+  if (w.type === 'melee') dmg = Math.ceil(dmg * stats.meleeMul);
+  else if (w.type === 'bow') dmg = Math.ceil(dmg * stats.bowMul);
 let isCrit = false;
   if (stats.crit > 0 && Math.random() < stats.crit) {
     dmg = Math.ceil(dmg * stats.critMul);
@@ -3060,7 +3472,13 @@ let isCrit = false;
     aimAtNearest(range, true);
     const fx = Math.sin(player.rotation.y);
     const fz = Math.cos(player.rotation.y);
-    spawnPlayerArrow(player.position.x, player.position.z, fx, fz, dmg, isCrit, w.knock);
+    const shots = 1 + stats.extraArrows;
+    for (let k = 0; k < shots; k++) {
+      /* 多重箭呈小扇形散开，避免全打同一条线浪费 */
+      const spread = shots > 1 ? (k - (shots - 1) / 2) * 0.16 : 0;
+      const cs = Math.cos(spread), sn = Math.sin(spread);
+      spawnPlayerArrow(player.position.x, player.position.z, fx * cs + fz * sn, fz * cs - fx * sn, dmg, isCrit, w.knock);
+    }
     sfxBowShot();
     fovPulse = Math.max(fovPulse, 1.2);
     return;
@@ -3105,13 +3523,14 @@ sfxSpearSwing();
       const dot = (dx * fx + dz * fz) / d;
       if (dot < cosHalf) continue;
     }
-    e.userData.hp -= dmg;
+    const dealt = absorbShield(e, dmg);
+    e.userData.hp -= dealt;
     e.userData.hit = 0.16;
     e.userData.hitCrit = isCrit;
-    spawnDamageText(e.position.x, 1.5 * (e.userData.baseScale || 1), e.position.z, dmg, isCrit ? 'crit' : 'hit');
+    spawnDamageText(e.position.x, 1.5 * (e.userData.baseScale || 1), e.position.z, dealt, isCrit ? 'crit' : 'hit');
     hitAny = true;
     if (isCrit) critAny = true;
-const knock = (w.knock || 0) * (e.userData.type === 'elite' ? 0.15 : 1);
+const knock = (w.knock || 0) * stats.knockMul * (e.userData.type === 'elite' ? 0.15 : 1);
     if (knock > 0 && d > 0.01) {
 e.userData.kx += (dx / d) * knock;
       e.userData.kz += (dz / d) * knock;
@@ -3191,15 +3610,26 @@ resolutionScale = 0.85;
   }
 }
 
+let frameGate = 0;
 function animate() {
   requestAnimationFrame(animate);
   const rawDt = clock.getDelta();
+  /* 省电模式：把渲染压到 30 帧，逻辑仍按真实时间推进 */
+  if (fpsCap === 30) {
+    frameGate += rawDt;
+    if (frameGate < 0.029) return;
+    frameGate = 0;
+  }
   const realDt = Math.min(rawDt, 0.05);
   trackPerformance(rawDt);
   idleT += realDt;
 
   updateAudioMix();
   scheduleBGM();
+  if (comboTimer > 0) {
+    comboTimer -= realDt;
+    if (comboTimer <= 0 && combo > 0) { combo = 0; lastHudBottom = ''; }
+  }
 
   let dt = realDt;
   if (hitStop > 0) {
@@ -3596,10 +4026,24 @@ e.userData.barFill.visible = ratio > 0;
       const dx = ex - cx, dz = ez - cz;
 const hitRadius = u.type === 'elite' ? 0.95 : 0.62;
 if (dx * dx + dz * dz > hitRadius * hitRadius) continue;
-      u.hp -= a.damage;
+      const arrowDealt = absorbShield(e, a.damage);
+      u.hp -= arrowDealt;
       u.hit = 0.16;
       u.hitCrit = a.crit;
-      spawnDamageText(ex, 1.5 * (u.baseScale || 1), ez, a.damage, a.crit ? 'crit' : 'hit');
+      spawnDamageText(ex, 1.5 * (u.baseScale || 1), ez, arrowDealt, a.crit ? 'crit' : 'hit');
+      if (stats.arrowBlast > 0) {
+        const bdmg = Math.round(a.damage * (0.45 + 0.1 * stats.arrowBlast));
+        for (const other of enemies) {
+          if (other === e || other.userData.hp <= 0) continue;
+          const od = Math.hypot(other.position.x - ex, other.position.z - ez);
+          if (od < 1.8) {
+            other.userData.hp -= bdmg;
+            other.userData.hit = 0.12;
+            spawnDamageText(other.position.x, 1.3 * (other.userData.baseScale || 1), other.position.z, bdmg, 'hit');
+          }
+        }
+        spawnBurst(ex, 0.9, ez, 'crit', 10, 3.4);
+      }
       const knock = a.knock * (u.type === 'elite' ? 0.15 : 1);
       u.kx += (a.vx / 18) * knock;
       u.kz += (a.vz / 18) * knock;
@@ -3730,10 +4174,18 @@ spawnBurst(ex, 0.9, ez, key, 6, 3.0);
             spawnHealOrb(ex, ez);
           }
         }
+        runSouls += (type === 'elite' ? 5 : 1) * stats.soulGain;
         disposeEnemy(e);
         enemies.splice(i, 1);
         totalKills++;
         waveKills++;
+        combo++;
+        comboTimer = 2.4;
+        if (combo === 10 || combo === 25 || combo === 50) {
+          showToast(`连击 ×${combo}`);
+          spawnBurst(player.position.x, 1.2, player.position.z, 'crit', 10, 3);
+          sfxHit(true, true);
+        }
         if (stats.killHeal > 0) hp = Math.min(stats.maxHp, hp + stats.killHeal);
         stats.killDmg = Math.min(0.4, stats.killDmg + (stats.killDmgGain || 0));
         /* 尸爆：击杀时波及周围 */
@@ -3765,16 +4217,22 @@ spawnBurst(ex, 0.9, ez, key, 6, 3.0);
     }
 
     if (bossKilled) {
-      finishLevel(true);
-      return;
+      if (endlessMode) {
+        bossKilled = false; bossAlive = false; eliteAlive = false; eliteSpawnedThisWave = false;
+        waveKills = Math.max(waveKills, waveTarget);
+      } else {
+        finishLevel(true);
+        return;
+      }
     }
 
     if (waveKills >= waveTarget) {
       if (wave >= maxWave) {
         finishLevel(true);
         return;
-      } else {
-        nextWave();
+      } else if (!altarOpen) {
+        /* 清波先开祭坛，玩家决定献祭还是直接下一波 */
+        openAltar();
       }
     }
 
@@ -3908,9 +4366,11 @@ const hpW = Math.round(hpRatio * 100);
   if (expW !== lastExpW) { expFill.style.width = expW + '%'; lastExpW = expW; }
 
   const cdText = attackCooldown > 0 ? attackCooldown.toFixed(1) + 's' : '就绪';
-  const bottomText = narrowHud
-    ? `${currentWeapon.name} · ${cdText}${eliteState === '未现' ? '' : ' · 精英' + eliteState}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · 精英:${eliteState} · v1.4.0`;
+  const soulTxt = `💠${Math.floor(runSouls)}`;
+  let bottomText = narrowHud
+    ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.5.0`;
+  if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
   renderer.render(scene, camera);
@@ -3925,6 +4385,20 @@ applyLoadout();
 buildLevelMap(LEVELS[0]);
 applyQuality();
 applyLayout();
+updateMetaLabels();
+document.getElementById('fpsBtn').textContent = `帧率：${fpsCap}`;
+/* 只读调试快照：便于自动化回归与线上问题排查，不改变游戏状态 */
+window.__dbg = () => ({
+  state: gameState, paused, wave, waveKills, waveTarget,
+  hp: Math.round(hp), maxHp: stats.maxHp, level, exp, expNext,
+  souls: runSouls, metaSouls, talents: Object.assign({}, talents), fpsCap,
+  endless: endlessMode, challenge: activeChallenge ? activeChallenge.id : null,
+  theme: waveTheme, lv: currentLevelIdx, maxWave,
+  enemies: enemies.length, bossAlive, arrows: playerArrows.length, totalKills,
+  loadout: equippedWeapons.slice(), weapon: currentWeapon && currentWeapon.name,
+  stats: Object.assign({}, stats)
+});
+window.__dbgEnemies = () => enemies;
 updateUI();
 animate();
 
