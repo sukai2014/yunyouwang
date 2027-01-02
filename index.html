@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1016">
 <meta name="description" content="游戏馆：收录可玩小游戏，手机横竖屏即点即玩，进度保存在本机。">
-<title>游戏馆 · v1.6.1</title>
+<title>游戏馆 · v1.6.2</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1016'/%3E%3Cpath d='M32 9 55 32 32 55 9 32Z' fill='%234fc3f7'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z' fill='%230b1016'/%3E%3Cpath d='M32 25 39 32 32 39 25 32Z' fill='%2380e5ff'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -16,7 +16,7 @@
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
-/* 单一静态渐变替代原来的多层径向渐变 + 固定网格遯罩（滚动不再重绘） */
+/* 单一静态渐变替代原来的多层径向渐变 + 固定网格遮罩（滚动不再重绘） */
 body{background:linear-gradient(180deg,#0d1a26 0,#0a0f15 46vh,#0a0f15 100%) fixed;overflow-x:hidden}
 main,footer{position:relative}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
@@ -216,7 +216,7 @@ body.playing header,body.playing main,body.playing footer{display:none}
 
 <script>
 /* ===== 版本配置：以后更新改这里 ===== */
-const SITE_VERSION = 'v1.6.1';
+const SITE_VERSION = 'v1.6.2';
 const SITE_UPDATED = '2027-01-02';
 
 const ACCENTS = ['79,195,247','167,139,250','244,114,182','251,191,36','52,211,153','251,146,60'];
@@ -244,8 +244,8 @@ const GAMES = [
   {
     id: 'jiangyu',
     name: '疆域 · 1939 欧洲战场',
-    version: 'v1.11',
-    desc: '真实 1939 欧洲大地图：353 省 23 国，六档缩放 · 陆海空三军 + 科技树 + 外交；6 场战役各分三阶段逐关解锁（含评级 S/A/B），另有铁路补给、预备队与溃退合围、AI 性格，六场全通开自定义开局。',
+    version: 'v1.12',
+    desc: '真实 1939 欧洲大地图：353 省 23 国，六档缩放 · 陆海空三军 + 科技树 + 外交；6 场战役各三阶段逐关解锁（评级 S/A/B），铁路补给、预备队与溃退合围、AI 性格，选中部队即出战前预估，六场全通开自定义开局。',
     icon: '🗺️',
     tags: ['策略', '回合制', '二战'],
     path: 'games/jiangyu/index.html'
@@ -483,7 +483,7 @@ document.addEventListener('fullscreenchange', () => {
   btnFull.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
 });
 
-/* 《疆域》补丁：g7（6 场战役）→ g8（逐关解锁 + 画质档）→ g9（铁路补给 / 三阶段战役 / 战线战斗），按本站根目录解析地址 */
+/* 《疆域》补丁链：g7（6 场战役）→ g8（逐关解锁 + 画质档）→ g9（铁路补给 / 三阶段 / 战线）→ g10（战前预估 / AI 降耗） */
 const rootUrl = p => new URL(p, location.href).href;
 function injectScript(doc, id, src){
   return new Promise(resolve => {
@@ -500,11 +500,12 @@ frame.addEventListener('load', () => {
   if (currentGameId !== 'jiangyu') return;
   const doc = frame.contentDocument;
   if (!doc || !doc.body) return;
-  const v = '?v=1.11';
+  const v = '?v=1.12';
   const chain = [
     ['jy-camp-patch', 'games/jiangyu/g7.js'],
     ['jy-camp-unlock', 'games/jiangyu/g8.js'],
-    ['jy-supply-war', 'games/jiangyu/g9.js']
+    ['jy-supply-war', 'games/jiangyu/g9.js'],
+    ['jy-strike-forecast', 'games/jiangyu/g10.js']
   ];
   chain.reduce((p, item) => p.then(() =>
     doc.getElementById(item[0]) ? null : injectScript(doc, item[0], rootUrl(item[1] + v))
