@@ -197,10 +197,10 @@ function tutorialStep(beforeSel, afterSel, pending) {
 
 
 
-/* ---------- 外挂层加载器（v1.8.1 / v2.0.0 / v2.1.0 接力） ---------- */
-/* 后续小版本都写在 game-4z.js 里（内容扩展层在 game-4y.js / game-4x.js）；
-   这里在页面加载完成后按 z → y → x 依序挂进来；单文件版会把它们内联成
-   <script id="zInline"> / <script id="yInline"> / <script id="xInline">，此处直接跳过。 */
+/* ---------- 外挂层加载器（v1.8.1 → v2.2.0 接力） ---------- */
+/* 后续小版本依次写在 game-4z / 4y / 4x / 4w 里，这里在页面加载完成后
+   按 z → y → x → w 依序挂进来；单文件版会把它们内联成
+   <script id="zInline"> / <script id="yInline"> / <script id="xInline"> / <script id="wInline">，此处直接跳过。 */
 (function loadZ() {
   try {
     var pull = function (id, file, after) {
@@ -213,15 +213,20 @@ function tutorialStep(beforeSel, afterSel, pending) {
     };
     var go = function () {
       if (document.getElementById('zInline')) return;  /* 单文件版已内联，别再拉一遍 */
-      if (document.getElementById('cvgZJs') || document.getElementById('cvgYJs') || document.getElementById('cvgXJs')) return;
+      if (document.getElementById('cvgZJs') || document.getElementById('cvgYJs') ||
+          document.getElementById('cvgXJs') || document.getElementById('cvgWJs')) return;
       pull('cvgZJs', 'game-4z.js', function () {
-        /* 4z 装好后接力拉内容层 4y（政策 / 科技扩容），再拉 4x（建筑 / 科技第 4 层） */
+        /* 4z：难度 / 事件 / 围城 / 将领 / 画质 → 4y：政策科技扩容 → 4x：建筑与科技第 4 层 → 4w：强化与交叉科技 */
         if (document.getElementById('yInline')) return;
         if (document.getElementById('cvgYJs')) return;
         pull('cvgYJs', 'game-4y.js', function () {
           if (document.getElementById('xInline')) return;
           if (document.getElementById('cvgXJs')) return;
-          pull('cvgXJs', 'game-4x.js', null);
+          pull('cvgXJs', 'game-4x.js', function () {
+            if (document.getElementById('wInline')) return;
+            if (document.getElementById('cvgWJs')) return;
+            pull('cvgWJs', 'game-4w.js', null);
+          });
         });
       });
     };
