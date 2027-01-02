@@ -1,0 +1,31 @@
+name: sync-from-cdn
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-from-cdn.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: download assets
+        run: |
+          set -e
+          mkdir -p games/dungeon
+          curl -fsSL 'https://aka.doubaocdn.com/s/EYVlBvbHc7' -o games/dungeon/index.html
+          curl -fsSL 'https://aka.doubaocdn.com/s/b9sGx5tz1a' -o index.html
+          ls -l games/dungeon/index.html index.html
+      - name: commit and push
+        run: |
+          set -e
+          git config user.name 'sukai2014'
+          git config user.email '2196098796@qq.com'
+          git add games/dungeon/index.html index.html
+          if git diff --cached --quiet; then echo 'no changes'; exit 0; fi
+          git commit -m '深渊守卫 v1.4.0：全面优化（动作手感 / 敌人前摇 / 精英词缀 / 熔岩冰面永夜 / 深渊主宰 / CDN 兜底）'
+          git push origin HEAD:main
