@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.4</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.5</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(79,195,247,.85);box-shadow:0 0 12px rgba(79,195,247,.8);pointer-events:none}
 #atk{position:absolute;right:26px;bottom:28px;width:92px;height:92px;border-radius:50%;border:none;background:rgba(255,82,82,.85);color:#fff;font-size:18px;font-weight:bold;touch-action:none;overflow:hidden;padding:0;z-index:3}
 #atk:active{transform:scale(.94)}
+#archiveLine{font-size:12.5px;line-height:1.7;color:#8fa6b8;margin:0 0 10px;text-align:center}
+#archiveLine b{color:#bde9ff}
 #dash{position:absolute;right:34px;bottom:132px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(120,230,255,.55);background:rgba(20,97,128,.72);color:#c9f4ff;font-size:14px;font-weight:800;letter-spacing:1px;touch-action:none;z-index:3;display:none}
 #dash:active{transform:scale(.93)}
 #dash.cool{opacity:.42;color:#7fb6c6}
@@ -234,7 +236,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.4</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.5</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -255,7 +257,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.4</h2>
+    <h2>选择关卡 · v1.6.5</h2>
+    <div id="archiveLine" class="subLine"></div>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="endlessBtn" class="secBtn">无尽模式</button>
@@ -265,7 +268,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.4</h2>
+    <h2>游戏暂停 · v1.6.5</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -2468,6 +2471,13 @@ levelGrid.innerHTML = '';
     levelGrid.appendChild(card);
   });
 }
+/* 选关页的存档摘要：成就、最高连击、武器熟练度、灵魂与自动攻击状态 */
+function refreshArchiveLine() {
+  const el = document.getElementById('archiveLine');
+  if (!el) return;
+  const mastery = WEAPONS.map(w => `${w.name}Lv${weaponMasteryLevel(w.id)}`).join(' ');
+  el.innerHTML = `成就 <b>${achCount()}/${ACHS.length}</b> · 最高连击 <b>${historyBestCombo}</b> · 累计击杀 <b>${lifetimeKills}</b> · 灵魂 <b>${metaSouls}</b><br>熟练度 ${mastery} · 自动攻击 <b>${autoAttack ? '开' : '关'}</b> · 难度 <b>${(DIFFS[difficulty] || DIFFS.normal).name}</b>`;
+}
 function showLevelSelect() {
   clearAllEntities();
   gameState = 'select';
@@ -2478,6 +2488,7 @@ function showLevelSelect() {
   vignette.style.opacity = 0;
   resetInputs();
 renderLevelSelect();
+  refreshArchiveLine();
   updateUI();
 }
 function openPauseMenu() {
@@ -2806,7 +2817,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.4<br>` +
+    `游戏版本：v1.6.5<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -4754,7 +4765,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.4`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.5`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
