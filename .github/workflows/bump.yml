@@ -1,0 +1,37 @@
+name: bump-versions-6
+on:
+  push:
+    paths:
+      - '.github/workflows/bump.yml'
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch versions
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'games/conquest/index.html'
+          s = io.open(p, encoding='utf-8').read()
+          print('game html: v2.2.0 tags =', s.count('?v=2.2.0'), '| V2.2.0 =', s.count('V2.2.0'))
+          s = s.replace('?v=2.2.0', '?v=2.3.1').replace('V2.2.0', 'V2.3.1')
+          io.open(p, 'w', encoding='utf-8').write(s)
+
+          p2 = 'index.html'
+          s = io.open(p2, encoding='utf-8').read()
+          print('site root: card v2.2.0 =', s.count("version:'v2.2.0'"), '| site 1.6.8 =', s.count('v1.6.8'))
+          s = s.replace("version:'v2.2.0'", "version:'v2.3.1'")
+          s = s.replace('14 项政策与五系 28 项交叉科技树、12 种建筑可强化',
+                        '14 项政策、五系 28 项交叉科技树、12 种建筑可强化、省特产与天气、将领军令')
+          s = s.replace('v1.6.8', 'v1.6.9')
+          io.open(p2, 'w', encoding='utf-8').write(s)
+          PY
+          git config user.name "doubao-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm -q .github/workflows/bump.yml
+          git add -A
+          git commit -m "chore: 站点卡片与游戏 HTML 升至 v2.3.1（缓存参数同步）" || echo "nothing to commit"
+          git push
