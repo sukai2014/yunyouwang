@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>深渊守卫 · 3D动作肉鸽 · v1.6.2</title>
+<title>深渊守卫 · 3D动作肉鸽 · v1.6.3</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -234,7 +234,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="startScreen">
     <div id="startTitle">深渊守卫</div>
-    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.2</div>
+    <div id="startSub">3D 动作 · 10 关肉鸽闯关 · v1.6.3</div>
     <div id="startTips">
       <div id="deviceBadge">正在识别设备…</div>
       <div id="touchHelp" class="deviceHelp">左侧摇杆移动 · 按住红色按钮连续攻击<br>黄色按钮在已装备的两把武器间切换 · 摇杆推到底疾跑</div>
@@ -255,7 +255,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="levelScreen" class="overlayScreen">
-    <h2>选择关卡 · v1.6.2</h2>
+    <h2>选择关卡 · v1.6.3</h2>
     <div id="levelGrid"></div>
 <button id="selectLoadoutBtn" class="secBtn">武器背包</button>
     <button id="endlessBtn" class="secBtn">无尽模式</button>
@@ -265,7 +265,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
   </div>
 
   <div id="pauseMenu" class="overlayScreen" style="z-index:22">
-    <h2>游戏暂停 · v1.6.2</h2>
+    <h2>游戏暂停 · v1.6.3</h2>
     <p id="pauseHint">自动画质会在持续低帧率时降低分辨率与阴影开销；也可以手动锁定高画质或流畅画质。</p>
     <div id="pauseStats"></div>
     <button id="btnResume" class="bigBtn">继续游戏</button>
@@ -291,16 +291,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b1016;color:#fff;fon
 
   <div id="touchLayoutScreen" class="overlayScreen">
     <h2>触屏键位布局</h2>
-    <p id="touchEditHint">拖动三个控件放到顺手的位置；先点“摇杆 / 攻击 / 切换”选中一个，再用滑杆单独调它的大小（另外两个不受影响）。修改会自动保存；暂停、静音和方向按钮保持固定，防止误触设置。</p>
+    <p id="touchEditHint">拖动四个控件放到顺手的位置；先点“摇杆 / 攻击 / 切换 / 闪避”选中一个，再用滑杆单独调它的大小（另外两个不受影响）。修改会自动保存；暂停、静音和方向按钮保持固定，防止误触设置。</p>
     <div id="touchJoyEdit" class="touchDrag" data-control="joy"></div>
     <button id="touchAtkEdit" class="touchDrag" data-control="atk">攻击</button>
     <button id="touchWpnEdit" class="touchDrag" data-control="wpn">武器</button>
+    <button id="touchDashEdit" class="touchDrag" data-control="dash">闪避</button>
     <div id="touchSizeRow">
       <span>控件大小</span>
       <div id="touchSizePick">
         <button class="sizeChip" type="button" data-control="joy">摇杆</button>
         <button class="sizeChip" type="button" data-control="atk">攻击</button>
         <button class="sizeChip" type="button" data-control="wpn">切换</button>
+        <button class="sizeChip" type="button" data-control="dash">闪避</button>
       </div>
       <input id="touchSize" type="range" min="80" max="130" step="5" value="100">
       <span id="touchSizeValue">100%</span>
@@ -372,14 +374,14 @@ if (/Android|iPhone|iPod|IEMobile|Windows Phone|Mobile Safari/i.test(ua)) return
   return touchPoints > 0 && coarsePointer && smallScreen;
 }
 const IS_MOBILE_DEVICE = detectMobileDevice();
-const TOUCH_CONTROL_IDS = { joy: 'joy', atk: 'atk', wpn: 'wpn' };
+const TOUCH_CONTROL_IDS = { joy: 'joy', atk: 'atk', wpn: 'wpn', dash: 'dash' };
 /* 横屏、竖屏各存一套布局：按比例存位置时，屏幕比例一变按钮就会被拉伸错位 */
 const TOUCH_ORIENTS = ['p', 'l'];
 function emptyTouchLayouts() {
-  return { p: { joy: null, atk: null, wpn: null }, l: { joy: null, atk: null, wpn: null } };
+  return { p: { joy: null, atk: null, wpn: null, dash: null }, l: { joy: null, atk: null, wpn: null, dash: null } };
 }
 const clampSize = v => Math.max(0.8, Math.min(1.3, v));
-let touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1 }, layouts: emptyTouchLayouts() };
+let touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1, dash: 1 }, layouts: emptyTouchLayouts() };
 function sanitizeTouchPos(p) {
   if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
   if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return null;
@@ -1999,7 +2001,7 @@ function applyTouchLayout() {
     const scale = Number.isFinite(touchSettings.sizes[id]) ? touchSettings.sizes[id] : 1;
     el.style.scale = String(scale);
     if (IS_MOBILE_DEVICE && p) {
-      const fallbackSize = { joy: 120, atk: 92, wpn: 66 }[id];
+      const fallbackSize = { joy: 120, atk: 92, wpn: 66, dash: 66 }[id];
       const size = touchBaseSizes[id] || { w: fallbackSize, h: fallbackSize };
       const maxX = Math.max(0, 1 - size.w * scale / Math.max(1, gameEl.clientWidth));
       const maxY = Math.max(0, 1 - size.h * scale / Math.max(1, gameEl.clientHeight));
@@ -2131,7 +2133,7 @@ document.getElementById('pauseTouchKeysBtn').addEventListener('pointerdown', e =
 document.getElementById('closeTouchBtn').addEventListener('pointerdown', e => { e.preventDefault(); closeTouchLayout(); });
 document.getElementById('resetTouchBtn').addEventListener('pointerdown', e => {
   e.preventDefault();
-  touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1 }, layouts: emptyTouchLayouts() };
+  touchSettings = { sizes: { joy: 1, atk: 1, wpn: 1, dash: 1 }, layouts: emptyTouchLayouts() };
   saveTouchSettings();
   const defaults = measureDefaultTouchLayout();
   touchEditData = { joy: { ...defaults.joy }, atk: { ...defaults.atk }, wpn: { ...defaults.wpn }, sizes: { ...touchSettings.sizes } };
@@ -2774,7 +2776,7 @@ saveBowUnlock();
 
   const resStats = document.getElementById('resStats');
   resStats.innerHTML =
-    `游戏版本：v1.6.2<br>` +
+    `游戏版本：v1.6.3<br>` +
     (endlessMode
       ? `模式：无尽模式 · 到达第 ${wave} 波<br>`
       : `关卡：第 ${currentLevelIdx} 关 · ${LEVELS[currentLevelIdx - 1].name} · ${(DIFFS[difficulty] || DIFFS.normal).name}<br>`) +
@@ -4704,7 +4706,7 @@ const hpW = Math.round(hpRatio * 100);
   const soulTxt = `💠${Math.floor(runSouls)}`;
   let bottomText = narrowHud
     ? `${currentWeapon.name} · ${cdText} · ${soulTxt}`
-    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.2`;
+    : `经验 ${exp}/${expNext} · ${currentWeapon.name} · 冷却 ${cdText} · ${soulTxt}${combo >= 3 ? ` · 连击 ×${combo}` : ''} · 精英:${eliteState} · v1.6.3`;
   if (narrowHud && combo >= 3) bottomText = `${currentWeapon.name} · ${cdText} · ${soulTxt} · ×${combo}`;
   if (bottomText !== lastHudBottom) { hudBottom.textContent = bottomText; lastHudBottom = bottomText; }
 
