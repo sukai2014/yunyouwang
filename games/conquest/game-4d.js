@@ -197,19 +197,29 @@ function tutorialStep(beforeSel, afterSel, pending) {
 
 
 
-/* ---------- 外挂层加载器（v1.8.1） ---------- */
-/* 后续小版本都写在 game-4z.js 里，这里在页面加载完成后挂进来；
-   单文件版（single.html）会把 4z 内联成 <script id="zInline">，此处直接跳过。 */
+/* ---------- 外挂层加载器（v1.8.1 / v2.0.0 接力） ---------- */
+/* 后续小版本都写在 game-4z.js 里（内容扩展层在 game-4y.js）；
+   这里在页面加载完成后依序挂进来；单文件版会把它们内联成
+   <script id="zInline"> / <script id="yInline">，此处直接跳过。 */
 (function loadZ() {
   try {
+    var pull = function (id, file, after) {
+      var s = document.createElement('script');
+      s.id = id;
+      s.src = file + '?v=' + Date.now();
+      s.onerror = function () { /* 文件还没推上去也不影响本版功能 */ };
+      if (after) s.onload = after;
+      document.body.appendChild(s);
+    };
     var go = function () {
       if (document.getElementById('zInline')) return;  /* 单文件版已内联，别再拉一遍 */
-      if (document.getElementById('cvgZJs')) return;
-      var s = document.createElement('script');
-      s.id = 'cvgZJs';
-      s.src = 'game-4z.js?v=' + Date.now();
-      s.onerror = function () { /* 文件还没推上去也不影响本版功能 */ };
-      document.body.appendChild(s);
+      if (document.getElementById('cvgZJs') || document.getElementById('cvgYJs')) return;
+      pull('cvgZJs', 'game-4z.js', function () {
+        /* 4z 装好后接力拉内容层 4y（政策 / 科技扩容） */
+        if (document.getElementById('yInline')) return;
+        if (document.getElementById('cvgYJs')) return;
+        pull('cvgYJs', 'game-4y.js', null);
+      });
     };
     if (document.readyState === 'complete') setTimeout(go, 60);
     else window.addEventListener('load', function () { setTimeout(go, 60); });
