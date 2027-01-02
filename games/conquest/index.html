@@ -616,7 +616,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
         <div class="bl">修路可越一省出击，市场能卖粮卖物资换金币</div>
         <div class="bl">征兵分步兵 4✦ / 骑兵 6✦（可越一省）/ 炮兵 10✦（破工事、不能上山）</div>
         <div class="bl">每方一名将领，四类特性随机；将领驻地被打下会伤停 3 回合</div>
-        <div class="bl">政策（每 10 回合三选一）与科技树（三系九项）分开点，都能本局永久生效</div>
+        <div class="bl">政策（每 8 回合四选一 · 16 项）与科技树（五系 28 项 · 需交叉前置）分开点，都能本局永久生效</div>
         <div class="bl">双指缩放、单指拖动、长按看地块；设置里画质音量震动帧率都能自己调</div>
       </div>
 
@@ -651,7 +651,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
     <p>兵力比 ≥1.25 <b>稳胜</b>，1.0–1.25 <b>险胜</b>，0.55–1.0 <b>血战</b>，&lt;0.55 <b>必败</b>。</p>
     <p>打不下来不会全灭：双方按比例减员，残兵撤回本省。</p>
     <h3>王城与动员</h3>
-    <p>王城每回合自动补兵至 5；每 10 回合全图动员，所有省收入 +1（最多 +3），后期推进更快。</p>
+    <p>王城每回合自动补兵至 5；每 10 回合全图动员，所有省收入 +1（最多 +3），后期推进更快。省有特产、回合有天气，都会影响粮草与攻守。</p>
     <h3>城市与乡村</h3>
     <p><b>王城所在省 = 城市</b>：3 个建筑位、人口上限 18、房多加 6 人口、可造工厂。其余为<b>乡村</b>：2 个建筑位、人口上限 10、房多加 3 人口。</p>
     <p>人口是兵源：征兵 <b>4 ✦ + 1 人口</b>；人口上限内每回合自然回来（城市 +2，乡村 +1）。</p>
@@ -695,7 +695,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
     <p>将领驻扎在某省才生效，可在自己省面板「调将到此」调动，每回合一次；将领驻地被打下会<b>伤停 3 回合</b>，不是永久损失，之后自动回王城上任。</p>
 
     <h3>政策</h3>
-    <p>快捷条「政策」进入施政厅：每 10 回合来一份<b>三选一草案</b>，花钱颁布，<b>同时最多 3 项</b>。屯田令、募兵令、工兵营、急行军、棱堡法、税制改革，都本局永久生效。</p>
+    <p>快捷条「政策」进入施政厅：每 8 回合来一份<b>四选一草案</b>，花钱颁布（已生效越多越贵），<b>同时最多 4 项</b>。共 16 项可选，都本局永久生效。</p>
     <h3>科技树</h3>
     <p>快捷条「科技」进入兵工院：<b>兵力</b>（征兵法→骑术→炮术）、<b>经济</b>（轮作制→商会→国库）、<b>工程</b>（石工术→驰道→棱堡），前置逐级解锁，花金币，部分还要物资。</p>
 
@@ -718,7 +718,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
   <div id="policy">
     <div class="capTop">内政 · 施政厅</div>
     <h2>政策</h2>
-    <p class="ovNote">每 10 回合送来一份三选一草案，花金币颁布；同时最多生效 3 项，本局一直有效。</p>
+    <p class="ovNote">每 8 回合送来一份四选一草案，花金币颁布（已生效越多越贵）；同时最多生效 4 项，本局一直有效。</p>
     <div id="polActive"></div>
     <div id="polDraft"></div>
     <button class="rsBtn" id="polClose" type="button">回战场</button>
@@ -727,7 +727,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#040706;color:#d6f0e2;
   <div id="tech">
     <div class="capTop">军备 · 兵工院</div>
     <h2>科技树</h2>
-    <p class="ovNote">三系九项：兵力 / 经济 / 工程。按前置逐级解锁，花金币（部分还要物资），本局永久有效。</p>
+    <p class="ovNote">五系 28 项：兵力 / 经济 / 工程 / 民政 / 军略，第五层要两系交叉前置。花金币（部分还要物资），本局永久有效。</p>
     <div id="techGrid"></div>
     <button class="rsBtn" id="techClose" type="button">回战场</button>
   </div>
